@@ -5,24 +5,44 @@ window.SS_GAMES = {
     hint: "لف العجلة وخذ جائزتك.",
     draw(el, done) {
       const prizes = ["وسام ذهبي", "نجمة", "كتاب", "حلوى", "وسام فضي", "شوكولاتة", "قلم", "هدية صغيرة"];
-      const colors = ["#0f8a7e","#f0a500","#0f3b4d","#e06b2d","#1a8f4c","#7b4bb7","#0f8a7e","#c0392b"];
-      el.innerHTML = '<div class="wheelPin"></div><div class="wheel" id="wheel"></div><div class="btnrow" style="justify-content:center"><button id="spin">لف العجلة</button></div><p class="note center" id="wheelMsg"></p>';
-      const w = el.querySelector("#wheel");
-      w.style.background = `conic-gradient(${colors.map((c, i) => `${c} ${i * 45}deg ${(i + 1) * 45}deg`).join(",")})`;
-      w.innerHTML = prizes.map((p, i) => `<div class="seg" style="transform:rotate(${i * 45 + 22}deg) translateY(-95px)">${p}</div>`).join("");
+      const colors = ["#0f8a7e","#f0a500","#0f3b4d","#e06b2d","#1a8f4c","#7b4bb7","#c0392b","#2b6cb0"];
+      const N = prizes.length, R = 140, C = 150, stepDeg = 360 / N;
+      const pt = (a, r) => [C + r * Math.sin((a * Math.PI) / 180), C - r * Math.cos((a * Math.PI) / 180)];
+      // العجلة مرسومة SVG عشان تظهر وتلف على أي متصفح وأي موبايل
+      let wedges = "", labels = "";
+      for (let i = 0; i < N; i++) {
+        const a0 = i * stepDeg, a1 = (i + 1) * stepDeg;
+        const [x0, y0] = pt(a0, R), [x1, y1] = pt(a1, R);
+        wedges += `<path d="M${C},${C} L${x0},${y0} A${R},${R} 0 0 1 ${x1},${y1} Z" fill="${colors[i]}" stroke="#fff" stroke-width="2"/>`;
+        const am = a0 + stepDeg / 2, [tx, ty] = pt(am, R * 0.62);
+        labels += `<text x="${tx}" y="${ty}" fill="#fff" font-size="13" font-weight="700" text-anchor="middle" dominant-baseline="middle" transform="rotate(${am} ${tx} ${ty})">${prizes[i]}</text>`;
+      }
+      el.innerHTML = `<div class="wheelWrap"><div class="wheelPin"></div>
+        <svg id="wheelSvg" viewBox="0 0 300 300" width="280" height="280" role="img" aria-label="عجلة الحظ">
+          <g id="wheelG">${wedges}${labels}<circle cx="${C}" cy="${C}" r="16" fill="#0f3b4d" stroke="#fff" stroke-width="3"/></g>
+        </svg></div>
+        <div class="btnrow" style="justify-content:center"><button id="spin">لف العجلة</button></div>
+        <p class="note center" id="wheelMsg"></p>`;
+      const g = el.querySelector("#wheelG"), btn = el.querySelector("#spin"), out = el.querySelector("#wheelMsg");
       let deg = 0, spinning = false;
-      el.querySelector("#spin").onclick = () => {
+      btn.onclick = () => {
         if (spinning) return;
         spinning = true;
-        const pick = Math.floor(Math.random() * prizes.length);
-        deg += 360 * 4 + (360 - (pick * 45 + 22));
-        w.style.transform = `rotate(${deg}deg)`;
-        el.querySelector("#wheelMsg").textContent = "بتلف…";
-        setTimeout(() => {
-          el.querySelector("#wheelMsg").textContent = "مبروك! كسبت: " + prizes[pick];
-          spinning = false;
-          done && done();
-        }, 3300);
+        btn.disabled = true;
+        const pick = Math.floor(Math.random() * N);
+        const start = deg;
+        const target = start + 360 * 4 + (360 - (pick * stepDeg + stepDeg / 2));
+        const dur = 3200, t0 = performance.now();
+        out.textContent = "بتلف…";
+        const step = (now) => {
+          const p = Math.min(1, (now - t0) / dur);
+          const eased = 1 - Math.pow(1 - p, 3);
+          deg = start + (target - start) * eased;
+          g.setAttribute("transform", `rotate(${deg} ${C} ${C})`);
+          if (p < 1) { requestAnimationFrame(step); }
+          else { spinning = false; btn.disabled = false; out.textContent = "مبروك! كسبت: " + prizes[pick]; done && done(); }
+        };
+        requestAnimationFrame(step);
       };
     }
   },
