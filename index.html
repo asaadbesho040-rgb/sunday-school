@@ -50,11 +50,19 @@
       <div class="score" id="scoreNum" dir="ltr">—</div>
       <p class="note" id="scoreLine"></p>
       <div class="bar"><i id="scoreBar" style="width:0%"></i></div>
-      <div class="btnrow" style="justify-content:center"><button id="again">درس تاني</button></div>
+      <div id="prizeBox" class="prize hide"></div>
+      <div class="btnrow" style="justify-content:center"><button id="playGame">العب اللعبة</button><button class="alt" id="again">درس تاني</button></div>
     </div>
+  </section>
+  <!-- 5) اللعبة -->
+  <section id="stepGame" class="hide">
+    <div class="card"><h2 id="gameTitle">لعبة الدرس</h2><p class="note" id="gameHint"></p></div>
+    <div id="gameArea"></div>
+    <div class="btnrow"><button class="alt" id="backScore">رجوع للنتيجة</button></div>
   </section>
 </main>
 <script src="config.js"></script>
+<script src="games.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
