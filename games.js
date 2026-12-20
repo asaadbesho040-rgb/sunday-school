@@ -30,25 +30,24 @@ window.SS_GAMES = {
     title: "البازل",
     hint: "حرّك المربعات لحد ما ترتّب الأرقام 1 إلى 8.",
     draw(el, done) {
+      const NEI = [[0,1],[1,2],[3,4],[4,5],[6,7],[7,8],[0,3],[1,4],[2,5],[3,6],[4,7],[5,8]];
+      const nb = (i) => NEI.filter(p => p.includes(i)).map(p => (p[0] === i ? p[1] : p[0]));
       let tiles = [1,2,3,4,5,6,7,8,0];
-      // خلط بسيط بخطوات قانونية
       let blank = 8;
-      for (let i = 0; i < 60; i++) {
-        const nb = [[1,-3],[ -1,3]].flat().filter(d => { const t = blank + d; return t >= 0 && t < 9 && Math.abs((t % 3) - (blank % 3)) <= 1; });
-        const t = nb[Math.floor(Math.random() * nb.length)];
-        [tiles[blank], tiles[t]] = [tiles[t], tiles[blank]];
-        blank = t;
+      for (let k = 0; k < 80; k++) {
+        const opts = nb(blank);
+        const t = opts[Math.floor(Math.random() * opts.length)];
+        const tmp = tiles[t]; tiles[t] = tiles[blank]; tiles[blank] = tmp; blank = t;
       }
       el.innerHTML = '<div class="grid3" id="pgrid"></div><p class="note center" id="pmsg">حرّك المربع اللي جنب الفراغ.</p>';
       const draw = () => {
-        el.querySelector("#pgrid").innerHTML = tiles.map((t, i) => t ? `<div class="tile" data-i="${i}">${t}</div>` : `<div class="tile empty" data-i="${i}"></div>`).join("");
+        el.querySelector("#pgrid").innerHTML = tiles.map((t, i) => `<div class="tile ${t ? "" : "empty"}" data-i="${i}">${t ? t : ""}</div>`).join("");
         el.querySelectorAll(".tile").forEach(x => x.onclick = () => move(Number(x.dataset.i)));
       };
       const move = (i) => {
         const b = tiles.indexOf(0);
-        const ok = (Math.abs(i - b) === 1 && Math.floor(i / 3) === Math.floor(b / 3)) || Math.abs(i - b) === 3;
-        if (!ok) return;
-        [tiles[i], tiles[b]] = [tiles[b], tiles[i]];
+        if (!nb(b).includes(i)) return;
+        const tmp = tiles[i]; tiles[i] = tiles[b]; tiles[b] = tmp;
         draw();
         if (tiles.join() === "1,2,3,4,5,6,7,8,0") {
           el.querySelector("#pmsg").textContent = "خلصتها! بازل كامل 🎉";
