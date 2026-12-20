@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مدارس الأحد — أسئلة الدرس</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div><b>مدارس الأحد</b><span>أسئلة الدرس ودرجاتك</span></div><a href="teacher.html" style="color:#9fd8d1;font-size:13px;text-decoration:none">دخول المدرّس</a></header>
+<main>
+  <!-- 1) بيانات الطالب -->
+  <section id="stepWho">
+    <div class="card">
+      <h2>ابدأ باسمك</h2>
+      <label for="name">الاسم بالكامل</label>
+      <input id="name" type="text" placeholder="مثال: مينا رأفت">
+      <label for="phone">رقم الموبايل</label>
+      <input id="phone" type="tel" placeholder="01xxxxxxxxx" inputmode="numeric">
+      <p class="note">الرقم بيتميّز بيه درجاتك، فاكتبه صح.</p>
+      <div class="btnrow"><button id="goLessons">التالي</button></div>
+      <p class="note" id="whoMsg"></p>
+    </div>
+  </section>
+
+  <!-- 2) اختيار الدرس -->
+  <section id="stepLesson" class="hide">
+    <div class="card">
+      <h2>اختار الدرس</h2>
+      <div id="lessons"></div>
+      <p class="note" id="lessonMsg"></p>
+    </div>
+  </section>
+
+  <!-- 3) الأسئلة -->
+  <section id="stepQuiz" class="hide">
+    <div class="card">
+      <h2 id="quizTitle"></h2>
+      <p class="note">اختار إجابة واحدة لكل سؤال.</p>
+    </div>
+    <div id="questions"></div>
+    <div class="btnrow"><button id="submit">سلّم الإجابات</button><button class="alt" id="backLesson">رجوع</button></div>
+    <p class="note" id="quizMsg"></p>
+  </section>
+
+  <!-- 4) النتيجة -->
+  <section id="stepDone" class="hide">
+    <div class="card center">
+      <h2 id="doneTitle">تم تسليم إجاباتك</h2>
+      <div class="score" id="scoreNum">—</div>
+      <p class="note" id="scoreLine"></p>
+      <div class="bar"><i id="scoreBar" style="width:0%"></i></div>
+      <div class="btnrow" style="justify-content:center"><button id="again">درس تاني</button></div>
+    </div>
+  </section>
+</main>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
