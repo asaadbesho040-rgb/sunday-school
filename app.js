@@ -1,7 +1,7 @@
 const {url:SB, key:KEY} = window.SS_CONFIG;
 const H = { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" };
 const $ = (id) => document.getElementById(id);
-const show = (id) => ["stepWho","stepLesson","stepQuiz","stepDone"].forEach(s => $(s).classList.toggle("hide", s !== id));
+const show = (id) => ["stepWho","stepLesson","stepQuiz","stepDone","stepGame"].forEach(s => $(s).classList.toggle("hide", s !== id));
 
 let student = null, lesson = null, questions = [];
 
@@ -37,14 +37,14 @@ async function start() {
 
 async function loadLessons() {
   msg("whoMsg", "");
-  const rows = await api("lessons?active=eq.true&select=id,title&order=sort.asc");
-  $("lessons").innerHTML = rows.map(l => `<div class="lesson" data-id="${l.id}" data-title="${l.title}"><b>${l.title}</b><span class="pill">ابدأ</span></div>`).join("") || "<p class='note'>مفيش دروس متاحة دلوقتي.</p>";
-  $("lessons").querySelectorAll(".lesson").forEach(el => el.onclick = () => openLesson(el.dataset.id, el.dataset.title));
+  const rows = await api("lessons?active=eq.true&select=id,title,game&order=sort.asc");
+  $("lessons").innerHTML = rows.map(l => `<div class="lesson" data-id="${l.id}" data-title="${l.title}" data-game="${l.game || 'wheel'}"><b>${l.title}</b><span class="pill">ابدأ</span></div>`).join("") || "<p class='note'>مفيش دروس متاحة دلوقتي.</p>";
+  $("lessons").querySelectorAll(".lesson").forEach(el => el.onclick = () => openLesson(el.dataset.id, el.dataset.title, el.dataset.game));
   show("stepLesson");
 }
 
-async function openLesson(id, title) {
-  lesson = { id, title };
+async function openLesson(id, title, game) {
+  lesson = { id, title, game: game || "wheel" };
   $("quizTitle").textContent = title;
   questions = await api("questions_public?lesson_id=eq." + id + "&select=id,idx,text,choices&order=idx.asc");
   $("questions").innerHTML = questions.map((q, i) => `
@@ -73,6 +73,7 @@ async function submit() {
     const { score, total } = Array.isArray(res) ? res[0] : res;
     await api("scores", { method: "POST", body: JSON.stringify([{ student_id: student.id, lesson_id: lesson.id, score, total }]), headers: { Prefer: "return=minimal" } });
     $("scoreNum").textContent = score + " / " + total;
+    renderPrize(score, total);
     $("scoreLine").textContent = `أهلاً ${student.name} — نتيجتك في «${lesson.title}»`;
     $("scoreBar").style.width = Math.round((score / total) * 100) + "%";
     show("stepDone");
@@ -81,6 +82,29 @@ async function submit() {
 
 function msg(id, text) { $(id).textContent = text || ""; }
 
+// الجوايز: على حسب الدرجة اللي جابها الطالب
+function renderPrize(score, total) {
+  const pct = score / total;
+  const prize = pct === 1 ? { t: "وسام ذهبي 🥇", d: "درجة كاملة — ممتاز!" }
+    : pct >= 0.8 ? { t: "وسام فضي 🥈", d: "شغل كويس جدًا." }
+    : pct >= 0.6 ? { t: "نجمة ⭐", d: "كويس، وتقدر توصل لأحسن." }
+    : { t: "شهادة محاولة 📜", d: "جرّب الدرس تاني وتاخد وسام." };
+  $("prizeBox").classList.remove("hide");
+  $("prizeBox").innerHTML = `<b>${prize.t}</b><p class="note" style="margin:4px 0 0">${prize.d}</p>`;
+}
+
+// اللعبة اللي بعد الدرس
+function playGame() {
+  const g = (window.SS_GAMES || {})[lesson.game] || window.SS_GAMES.wheel;
+  $("gameTitle").textContent = g.title;
+  $("gameHint").textContent = g.hint;
+  $("gameArea").innerHTML = "";
+  show("stepGame");
+  g.draw($("gameArea"), null);
+}
+
+$("playGame").onclick = playGame;
+$("backScore").onclick = () => show("stepDone");
 $("goLessons").onclick = start;
 $("submit").onclick = submit;
 $("backLesson").onclick = loadLessons;
