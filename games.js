@@ -25,7 +25,8 @@ window.SS_GAMES = {
         <p class="note center" id="wheelMsg"></p>`;
       const g = el.querySelector("#wheelG"), btn = el.querySelector("#spin"), out = el.querySelector("#wheelMsg");
       let deg = 0, spinning = false;
-      btn.onclick = () => {
+      const svg = el.querySelector("#wheelSvg");
+      const spin = () => {
         if (spinning) return;
         spinning = true;
         btn.disabled = true;
@@ -44,6 +45,9 @@ window.SS_GAMES = {
         };
         requestAnimationFrame(step);
       };
+      btn.onclick = spin;
+      // الضغط على العجلة نفسها بيلفها كمان، مش الزر بس
+      if (svg) svg.onclick = spin;
     }
   },
   puzzle: {
