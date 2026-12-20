@@ -1,0 +1,32 @@
+:root{--navy:#0f3b4d;--teal:#0f8a7e;--bg:#f4f7f8;--line:#e2e8ea;--ink:#16232b;--muted:#6b7c85;--ok:#1a8f4c;--bad:#b4322f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;line-height:1.6}
+header{background:var(--navy);color:#fff;padding:16px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+header b{font-size:18px}
+header span{display:block;font-size:12px;opacity:.75;font-weight:400}
+main{max-width:640px;margin:0 auto;padding:16px 14px 40px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 1px 2px rgba(15,59,77,.04)}
+h2{font-size:17px;margin:0 0 10px}
+p.note{color:var(--muted);font-size:13px;margin:6px 0 0}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+input[type=text],input[type=tel]{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fbfdfd}
+button{font:inherit;border:0;border-radius:10px;padding:11px 18px;background:var(--teal);color:#fff;cursor:pointer}
+button.alt{background:#eef4f5;color:var(--navy)}
+button:disabled{opacity:.5;cursor:default}
+.btnrow{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.lesson{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line);cursor:pointer}
+.lesson:first-child{border-top:0}
+.q{margin-bottom:16px}
+.q b{display:block;margin-bottom:8px}
+.choice{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;cursor:pointer}
+.choice input{margin-top:5px}
+.choice.sel{border-color:var(--teal);background:#f2fbfa}
+.score{font-size:44px;font-weight:700;color:var(--teal);line-height:1.1}
+.bar{height:8px;background:#e8eef0;border-radius:99px;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;background:var(--teal)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:right;padding:9px 6px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600;font-size:12px}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;background:#eef4f5;font-size:12px}
+.hide{display:none!important}
+.center{text-align:center}
