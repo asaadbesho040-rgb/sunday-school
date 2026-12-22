@@ -103,7 +103,7 @@ function playGame() {
   $("gameHint").textContent = g.hint;
   $("gameArea").innerHTML = "";
   show("stepGame");
-  g.draw($("gameArea"), null);
+  g.draw($("gameArea"), null, { questions: questions, lesson: lesson });
 }
 
 $("playGame").onclick = playGame;
