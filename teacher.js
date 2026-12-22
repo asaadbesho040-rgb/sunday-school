@@ -19,13 +19,13 @@ async function load() {
   $("panel").classList.remove("hide");
   try {
     // نفس الدرسين المخفيين من صفحة الطالب ما يظهروش هنا كمان.
-  const lres = await fetch("lessons.json?v=9", { cache: "no-store" });
+  const lres = await fetch("lessons.json?t=" + Date.now(), { cache: "no-store" });
   const lessonsFile = await lres.json();
   const TITLES = {}, QCOUNT = {};
   for (const l of lessonsFile) {
     TITLES[l.id] = l.title;
     try {
-      const fres = await fetch(l.file + "?v=9", { cache: "no-store" });
+      const fres = await fetch(l.file + "?t=" + Date.now(), { cache: "no-store" });
       const ld = await fres.json();
       QCOUNT[l.id] = (ld.questions || []).length;
     } catch (e) { QCOUNT[l.id] = null; }
