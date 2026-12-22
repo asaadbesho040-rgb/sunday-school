@@ -5,42 +5,72 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>معاينة الألعاب</title>
 <style>
-:root{--bg-1:#0C3A33;--bg-2:#072723;--surface:#FFFFFF;--surface-2:#F2F6F4;--ink:#12332C;--ink-2:#4F6B64;--brand:#1C6B5A;--brand-strong:#14503F;--accent:#C09A3E;--accent-soft:#F4EAD0;--line:#DDE7E2}
+:root{--bg-1:#0C3A33;--bg-2:#072723;--surface:#FFFFFF;--surface-2:#F2F6F4;--ink:#12332C;--ink-2:#4F6B64;--brand:#1C6B5A;--brand-strong:#14503F;--accent:#C09A3E;--accent-soft:#F4EAD0;--line:#DDE7E2;--bad:#A6402F}
 *{box-sizing:border-box}
 body{margin:0;background:linear-gradient(170deg,var(--bg-1),var(--bg-2));color:#fff;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;min-height:100vh}
-.wrap{max-width:430px;margin:0 auto;padding:18px 14px 30px}
-.hd{font-size:13px;font-weight:700;opacity:.92;margin-bottom:12px}
-.card{background:var(--surface);color:var(--ink);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 14px 30px rgba(4,24,21,.35)}
+.wrap{max-width:430px;margin:0 auto;padding:16px 14px 30px}
+.hd{font-size:13px;font-weight:700;opacity:.92;margin-bottom:10px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.tab{font-size:12px;font-weight:700;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);color:#fff;cursor:pointer}
+.tab.on{background:var(--accent-soft);color:#6B5217;border-color:var(--accent-soft)}
+.card{background:var(--surface);color:var(--ink);border-radius:16px;padding:16px;box-shadow:0 14px 30px rgba(4,24,21,.35)}
 .card h3{margin:0 0 2px;font-size:16px}
 .card p.note{color:var(--ink-2);font-size:13px;margin:0 0 10px}
-.btnrow{display:flex;gap:8px;margin-top:12px}
-button{font:inherit;border:0;border-radius:10px;padding:10px 16px;background:var(--brand);color:#fff;font-weight:700;cursor:pointer}
-button:disabled{opacity:.55}
+.note{color:var(--ink-2);font-size:13px}
 .note.center{text-align:center;margin-top:10px}
-.wheelWrap{width:260px;margin:8px auto 0}
+.q{font-size:17px;font-weight:700;line-height:1.7;margin:8px 0 10px;color:var(--ink)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile{background:var(--surface-2);border:1.5px solid var(--line);border-radius:12px;padding:10px;font-size:13px;font-weight:600;cursor:pointer;min-height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;color:var(--ink)}
+.tile .lt{width:22px;height:22px;border-radius:6px;background:#fff;border:1px solid var(--line);color:var(--brand);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px}
+.tile.sel{background:var(--brand);border-color:var(--brand);color:#fff}
+.btnrow{display:flex;gap:8px;margin-top:12px}
+button,.go{font:inherit;border:0;border-radius:10px;padding:10px 16px;background:var(--brand);color:#fff;font-weight:700;cursor:pointer}
+button:disabled{opacity:.55}
+.go{width:100%;margin-top:10px}
+.wheelWrap{width:250px;margin:6px auto 0}
 .wheelPin{width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-top:14px solid var(--brand-strong);margin:0 auto -6px}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:230px;margin:0 auto}
-.tile{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;background:var(--surface);border:1.5px solid var(--line);border-radius:10px;color:var(--ink);cursor:pointer}
-.tile.empty{background:var(--surface-2);border-style:dashed;cursor:default}
 .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:290px;margin:0 auto}
 .fcard{aspect-ratio:1;display:flex;align-items:center;justify-content:center;background:var(--surface);border:1.5px solid var(--line);border-radius:10px;cursor:pointer;color:var(--brand)}
 .fcard.open{background:var(--accent-soft);border-color:var(--accent);color:#6B5217}
 .fcard.done{background:var(--surface-2);color:var(--line);cursor:default}
-.fcard svg{width:26px;height:26px}
-.fcard .back{font-size:18px;font-weight:700;color:#8FA8A1}
-.orditem{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;margin-bottom:8px;background:var(--surface);color:var(--ink);cursor:pointer;font-weight:600;font-size:14px}
-.orditem span.n{width:22px;height:22px;border-radius:6px;background:var(--surface-2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--brand)}
+.fcard svg{width:24px;height:24px}
+.fcard .back{font-size:16px;font-weight:700;color:#8FA8A1}
+.orditem{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;margin-bottom:8px;background:var(--surface);color:var(--ink);cursor:pointer;font-weight:600;font-size:13px}
+.orditem span.n{width:22px;height:22px;border-radius:6px;background:var(--surface-2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--brand);flex:0 0 auto}
+.orditem.ok{background:#EAF3F0;border-color:#C9DED7;cursor:default}
+.orditem.bad{border-color:var(--bad)}
+.mtch{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mcol{display:flex;flex-direction:column;gap:6px}
+.mitem{border:1.5px solid var(--line);border-radius:10px;padding:8px;font-size:12px;font-weight:600;color:var(--ink);background:var(--surface);cursor:pointer;line-height:1.5}
+.mitem.sel{border-color:var(--brand);background:#EAF3F0}
+.mitem.ok{background:#EAF3F0;border-color:#C9DED7;color:#4F6B64;cursor:default}
+.mitem.bad{border-color:var(--bad);background:#FBEDEB}
+.dart{display:block;width:100%;max-width:330px;margin:6px auto 4px}
+.dslot{cursor:pointer}
+.dterms{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}
+.dterm{border:1.5px solid var(--line);border-radius:8px;padding:7px 11px;font-size:13px;font-weight:700;color:var(--ink);background:var(--surface-2);cursor:pointer}
+.dterm.sel{border-color:var(--brand);background:#EAF3F0}
+.dterm.ok{background:#EAF3F0;border-color:#C9DED7;color:#4F6B64;cursor:default}
+.sbar{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:var(--brand-strong);margin-bottom:6px}
+.ladder{display:flex;gap:6px;justify-content:center;margin-bottom:10px}
+.rung{width:30px;height:30px;border-radius:8px;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:var(--ink-2);background:var(--surface-2)}
+.rung.done{background:var(--brand);border-color:var(--brand);color:#fff}
+.rung.now{border-color:var(--accent);color:var(--accent)}
+.cardish{text-align:center;padding:8px 0}
+.big2{font-size:40px;font-weight:800;color:var(--brand-strong)}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="hd">معاينة الألعاب بعد التوحيد — مش متاحة للتلاميذ</div>
-  <div id="games"></div>
+  <div class="hd">معاينة الألعاب — مش متاحة للتلاميذ</div>
+  <div class="tabs" id="tabs"></div>
+  <div class="card" id="card"><h3 id="gTitle"></h3><p class="note" id="gHint"></p><div id="ga"></div></div>
 </div>
+<script src="config.js"></script>
 <script>
-// أربع ألعاب، كل درس ليه لعبة. كل لعبة بتشتغل جوه #gameArea وبترجّع رسالة صغيرة.
-// الألوان كلها من نظام واحد: أخضر العلامة + النحاسي، من غير إيموجي ولا توهّج.
-const G_BRAND = "#1C6B5A", G_DEEP = "#14503F", G_ACCENT = "#C09A3E", G_INK = "#12332C", G_LINE = "#DDE7E2", G_SOFT = "#F2F6F4";
+// ألعاب الدرس. كل لعبة بتشتغل جوه #gameArea.
+// نظام ألوان واحد: أخضر العلامة + النحاسي. من غير إيموجي ولا ألوان فاقعة.
+const G_BRAND = "#1C6B5A", G_DEEP = "#14503F", G_ACCENT = "#C09A3E", G_INK = "#12332C", G_LINE = "#DDE7E2", G_SOFT = "#F2F6F4", G_BAD = "#A6402F";
 const G_ICONS = {
   book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 016.5 3H19v16H6.5A2.5 2.5 0 004 21.5z"/><path d="M8 7h7M8 11h7"/></svg>',
   leaf: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M20 4c0 9-5.5 13-11 13a5 5 0 01-5-5C4 7 10 4 20 4z"/><path d="M14 10L6 19"/></svg>',
@@ -48,14 +78,63 @@ const G_ICONS = {
   star: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3.4l2.6 5.4 5.9.8-4.3 4.1 1.1 5.9L12 16.8l-5.3 2.8 1.1-5.9-4.3-4.1 5.9-.8z"/></svg>'
 };
 
+const G_REST = async (path, opts = {}) => {
+  const c = window.SS_CONFIG || {};
+  const r = await fetch(c.url + "/rest/v1/" + path, {
+    ...opts,
+    headers: { apikey: c.key, Authorization: "Bearer " + c.key, "Content-Type": "application/json", ...(opts.headers || {}) }
+  });
+  if (!r.ok) throw new Error((await r.text()).slice(0, 200));
+  const t = await r.text();
+  return t ? JSON.parse(t) : null;
+};
+
+// بنسأل القاعدة نفسها عن صحة الإجابة، من غير ما نعرف مفتاح الحل في المتصفح.
+const G_SCORE = async (lessonId, answers) => {
+  const res = await G_REST("rpc/score_lesson", { method: "POST", body: JSON.stringify({ p_lesson: lessonId, p_answers: answers }) });
+  const row = Array.isArray(res) ? res[0] : res;
+  return row && typeof row.score === "number" ? row.score : 0;
+};
+const G_CHECK = async (lessonId, idx, choice) => {
+  const arr = new Array(idx + 1).fill(99);
+  arr[idx] = choice;
+  return (await G_SCORE(lessonId, arr)) > 0;
+};
+
+const G_SHUFFLE = (a) => a.map((v) => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map((p) => p[1]);
+const G_TAKE = (arr, n) => G_SHUFFLE(arr || []).slice(0, n);
+const G_LETTERS = ["أ", "ب", "ج", "د", "هـ"];
+
+// محتوى الرسمة والخطوات لكل درس (بيتكتب مرة واحدة لكل درس)
+const G_DIAGRAM = {
+  "33333333-3333-3333-3333-333333333333": {
+    terms: ["التبخر", "التكثف", "الهطول", "الجريان"],
+    slots: [
+      { x: 46, y: 78, a: "التبخر" },
+      { x: 96, y: 30, a: "التكثف" },
+      { x: 96, y: 62, a: "الهطول" },
+      { x: 150, y: 78, a: "الجريان" }
+    ]
+  }
+};
+const G_STEPS = {
+  "33333333-3333-3333-3333-333333333333": [
+    "تبخر الماء من البحار والأنهار بفعل حرارة الشمس",
+    "تكثف بخار الماء وتكوّن السحب",
+    "هطول المطر أو الثلج على سطح الأرض",
+    "جريان الماء على الأرض وتسربه للمياه الجوفية"
+  ]
+};
+
 window.SS_GAMES = {
+  // ===== عجلة الحظ =====
   wheel: {
     title: "عجلة الحظ",
     hint: "لف العجلة وخذ جائزتك.",
     draw(el, done) {
       const prizes = ["وسام ذهبي", "نجمة", "كتاب", "درجة كاملة", "وسام فضي", "شهادة", "قلم", "هدية صغيرة"];
       const fills = [G_BRAND, G_ACCENT, G_DEEP, G_ACCENT, G_BRAND, G_ACCENT, G_DEEP, G_ACCENT];
-      const inks  = ["#fff", "#2A2000", "#fff", "#2A2000", "#fff", "#2A2000", "#fff", "#2A2000"];
+      const inks = ["#fff", "#2A2000", "#fff", "#2A2000", "#fff", "#2A2000", "#fff", "#2A2000"];
       const N = prizes.length, R = 140, C = 150, stepDeg = 360 / N;
       const pt = (a, r) => [C + r * Math.sin((a * Math.PI) / 180), C - r * Math.cos((a * Math.PI) / 180)];
       let wedges = "", labels = "";
@@ -77,8 +156,7 @@ window.SS_GAMES = {
       const svg = el.querySelector("#wheelSvg");
       const spin = () => {
         if (spinning) return;
-        spinning = true;
-        btn.disabled = true;
+        spinning = true; btn.disabled = true;
         const pick = Math.floor(Math.random() * N);
         const start = deg;
         const target = start + 360 * 4 + (360 - (pick * stepDeg + stepDeg / 2));
@@ -98,37 +176,8 @@ window.SS_GAMES = {
       if (svg) svg.onclick = spin;
     }
   },
-  puzzle: {
-    title: "البازل",
-    hint: "حرّك المربعات لحد ما ترتّب الأرقام 1 إلى 8.",
-    draw(el, done) {
-      const NEI = [[0,1],[1,2],[3,4],[4,5],[6,7],[7,8],[0,3],[1,4],[2,5],[3,6],[4,7],[5,8]];
-      const nb = (i) => NEI.filter(p => p.includes(i)).map(p => (p[0] === i ? p[1] : p[0]));
-      let tiles = [1,2,3,4,5,6,7,8,0];
-      let blank = 8;
-      for (let k = 0; k < 80; k++) {
-        const opts = nb(blank);
-        const t = opts[Math.floor(Math.random() * opts.length)];
-        const tmp = tiles[t]; tiles[t] = tiles[blank]; tiles[blank] = tmp; blank = t;
-      }
-      el.innerHTML = '<div class="grid3" id="pgrid"></div><p class="note center" id="pmsg">حرّك المربع اللي جنب الفراغ.</p>';
-      const draw = () => {
-        el.querySelector("#pgrid").innerHTML = tiles.map((t, i) => `<div class="tile ${t ? "" : "empty"}" data-i="${i}">${t ? t : ""}</div>`).join("");
-        el.querySelectorAll(".tile").forEach(x => x.onclick = () => move(Number(x.dataset.i)));
-      };
-      const move = (i) => {
-        const b = tiles.indexOf(0);
-        if (!nb(b).includes(i)) return;
-        const tmp = tiles[i]; tiles[i] = tiles[b]; tiles[b] = tmp;
-        draw();
-        if (tiles.join() === "1,2,3,4,5,6,7,8,0") {
-          el.querySelector("#pmsg").textContent = "خلصتها! بازل كامل.";
-          done && done();
-        }
-      };
-      draw();
-    }
-  },
+
+  // ===== لعبة الذاكرة =====
   memory: {
     title: "لعبة الذاكرة",
     hint: "اقلّب الكروت ولاقي الأزواج المتشابهة.",
@@ -138,7 +187,7 @@ window.SS_GAMES = {
       let open = [], donePairs = 0, lock = false;
       el.innerHTML = '<div class="cards" id="mcards"></div><p class="note center" id="mmsg">لاقي ٤ أزواج.</p>';
       const render = () => {
-        el.querySelector("#mcards").innerHTML = deck.map((c, i) => `<div class="fcard ${c === "" ? "done" : ""}" data-i="${i}">${c === "" ? G_ICONS.star : (open.includes(i) ? c : "<span class=\"back\">؟</span>")}</div>`).join("");
+        el.querySelector("#mcards").innerHTML = deck.map((c, i) => `<div class="fcard ${c === "" ? "done" : ""}" data-i="${i}">${c === "" ? G_ICONS.star : (open.includes(i) ? c : '<span class="back">؟</span>')}</div>`).join("");
         el.querySelectorAll(".fcard").forEach(x => x.onclick = () => flip(Number(x.dataset.i)));
       };
       const flip = (i) => {
@@ -158,6 +207,8 @@ window.SS_GAMES = {
       render();
     }
   },
+
+  // ===== رتّب القصة =====
   order: {
     title: "رتّب القصة",
     hint: "دوس على الأحداث بالترتيب الصح من الأول للآخر.",
@@ -188,20 +239,273 @@ window.SS_GAMES = {
       };
       render();
     }
+  },
+
+  // ===== توصيل =====
+  match: {
+    title: "توصيل",
+    hint: "دوس على السؤال وبعده على إجابته.",
+    async draw(el, done, ctx) {
+      const qs = G_TAKE(ctx && ctx.questions, 5);
+      const lessonId = ctx && ctx.lesson && ctx.lesson.id;
+      el.innerHTML = '<p class="note center">بنجهّز الأسئلة…</p>';
+      // بنجيب الإجابة الصح لكل سؤال من القاعدة مرة واحدة في أول اللعبة
+      const pairs = [];
+      for (const q of qs) {
+        let correct = -1;
+        for (let j = 0; j < q.choices.length; j++) {
+          if (await G_CHECK(lessonId, q.idx, j)) { correct = j; break; }
+        }
+        if (correct >= 0) pairs.push({ q, answer: q.choices[correct] });
+      }
+      if (pairs.length < 3) { el.innerHTML = '<p class="note center">مش قادرين نجهّز اللعبة دلوقتي، جرّب تاني.</p>'; return; }
+      const answers = G_SHUFFLE(pairs.map((p, i) => ({ text: p.answer, i })));
+      let selQ = null, solved = 0;
+      el.innerHTML = `<div class="mtch"><div class="mcol" id="mQ"></div><div class="mcol" id="mA"></div></div>
+        <p class="note center" id="mMsg">اختار سؤال الأول.</p>`;
+      const paint = () => {
+        el.querySelector("#mQ").innerHTML = pairs.map((p, i) =>
+          `<div class="mitem ${p.ok ? "ok" : ""} ${selQ === i ? "sel" : ""}" data-q="${i}">${p.q.text}</div>`).join("");
+        el.querySelector("#mA").innerHTML = answers.map((a, k) =>
+          `<div class="mitem ${a.ok ? "ok" : ""}" data-a="${k}">${a.text}</div>`).join("");
+        el.querySelectorAll("#mQ .mitem").forEach(x => x.onclick = () => { if (x.classList.contains("ok")) return; selQ = Number(x.dataset.q); paint(); el.querySelector("#mMsg").textContent = "دلوقتي اختار إجابته."; });
+        el.querySelectorAll("#mA .mitem").forEach(x => x.onclick = () => {
+          if (x.classList.contains("ok")) return;
+          if (selQ === null) { el.querySelector("#mMsg").textContent = "اختار سؤال الأول."; return; }
+          const k = Number(x.dataset.a);
+          if (answers[k].i === selQ) {
+            pairs[selQ].ok = true; answers[k].ok = true; solved++; selQ = null; paint();
+            el.querySelector("#mMsg").textContent = solved === pairs.length ? "كلهم صح." : "صح، كمّل.";
+            if (solved === pairs.length) done && done();
+          } else {
+            x.classList.add("bad");
+            setTimeout(() => x.classList.remove("bad"), 500);
+            el.querySelector("#mMsg").textContent = "مش دي إجابته، جرّب تاني.";
+          }
+        });
+      };
+      paint();
+    }
+  },
+
+  // ===== سمّي الأجزاء =====
+  diagram: {
+    title: "سمّي الأجزاء",
+    hint: "اختار المصطلح وحطه في مكانه على الرسمة.",
+    draw(el, done, ctx) {
+      const data = G_DIAGRAM[ctx && ctx.lesson && ctx.lesson.id];
+      if (!data) { el.innerHTML = '<p class="note center">الرسمة دي لسه مش جاهزة للدرس ده.</p>'; return; }
+      const terms = G_SHUFFLE(data.terms.slice()).map(n => ({ name: n, done: false }));
+      const slots = data.slots.map(s => ({ x: s.x, y: s.y, a: s.a, done: false }));
+      let picked = null, solved = 0;
+      const slotSvg = (s, i) => `<g class="dslot" data-i="${i}" transform="translate(${s.x} ${s.y})">
+          <circle r="21" fill="#fff" stroke="${G_LINE}" stroke-width="2"/>
+          <text class="dtext" y="5" text-anchor="middle" font-size="11" font-weight="700" fill="${G_BRAND}">${s.done ? s.a : ""}</text>
+        </g>`;
+      el.innerHTML = `<svg class="dart" viewBox="0 0 196 110" role="img" aria-label="دورة الماء">
+          <path d="M8 74h180" stroke="${G_LINE}" stroke-width="2"/>
+          <path d="M20 74c0 14 36 22 78 22s78-8 78-22" fill="none" stroke="${G_BRAND}" stroke-width="2"/>
+          <circle cx="168" cy="22" r="10" fill="none" stroke="${G_ACCENT}" stroke-width="2"/>
+          <path d="M168 6v-3M182 14l3-3M184 30l3 3M152 14l-3-3" stroke="${G_ACCENT}" stroke-width="2" stroke-linecap="round"/>
+          <path d="M60 30a12 12 0 0123-4 9 9 0 0113 7c7 0 10 4 10 9H52c0-7 4-12 8-12z" fill="none" stroke="${G_BRAND}" stroke-width="2"/>
+          <path d="M72 52v8M86 52v10M100 52v8" stroke="${G_BRAND}" stroke-width="2" stroke-linecap="round"/>
+          <path d="M126 82c-6-6-6-12 0-18" stroke="${G_BRAND}" stroke-width="2" fill="none"/>
+          <path d="M126 82l-4-6M126 82l6-4" stroke="${G_BRAND}" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <g id="dslots"></g>
+        </svg>
+        <div class="dterms" id="dterms"></div>
+        <p class="note center" id="dMsg">اختار مصطلح من تحت.</p>`;
+      const paint = () => {
+        el.querySelector("#dslots").innerHTML = slots.map(slotSvg).join("");
+        el.querySelector("#dterms").innerHTML = terms.map((t) =>
+          `<div class="dterm ${t.done ? "ok" : ""} ${picked === t.name ? "sel" : ""}" data-t="${t.name}">${t.name}</div>`).join("");
+        el.querySelectorAll(".dterm").forEach(x => x.onclick = () => {
+          if (x.classList.contains("ok")) return;
+          picked = x.dataset.t; paint();
+          el.querySelector("#dMsg").textContent = "دلوقتي دوس على مكانه في الرسمة.";
+        });
+        el.querySelectorAll(".dslot").forEach(g => g.onclick = () => {
+          const s = slots[Number(g.dataset.i)];
+          if (s.done) return;
+          if (!picked) { el.querySelector("#dMsg").textContent = "اختار مصطلح الأول."; return; }
+          if (picked === s.a) {
+            s.done = true; terms.forEach(t => { if (t.name === picked) t.done = true; });
+            solved++; picked = null; paint();
+            el.querySelector("#dMsg").textContent = solved === slots.length ? "كلهم صح." : "صح، كمّل.";
+            if (solved === slots.length) done && done();
+          } else {
+            g.querySelector("circle").setAttribute("stroke", G_BAD);
+            setTimeout(() => g.querySelector("circle").setAttribute("stroke", G_LINE), 600);
+            el.querySelector("#dMsg").textContent = "مش المكان الصح.";
+          }
+        });
+      };
+      paint();
+    }
+  },
+
+  // ===== رتّب العملية =====
+  process: {
+    title: "رتّب العملية",
+    hint: "رتّب خطوات العملية من الأول للآخر.",
+    draw(el, done, ctx) {
+      const steps = G_STEPS[ctx && ctx.lesson && ctx.lesson.id];
+      if (!steps) { el.innerHTML = '<p class="note center">الخطوات دي لسه مش جاهزة للدرس ده.</p>'; return; }
+      const items = G_SHUFFLE(steps.map((t, i) => ({ t, i })));
+      let next = 0;
+      el.innerHTML = '<div id="plist"></div><p class="note center" id="pMsg">اختار الخطوة الأولى.</p>';
+      const paint = () => {
+        el.querySelector("#plist").innerHTML = items.map((it, k) => it.done
+          ? `<div class="orditem ok"><span class="n">${it.pos}</span>${it.t}</div>`
+          : `<div class="orditem" data-k="${k}"><span class="n">·</span>${it.t}</div>`).join("");
+        el.querySelectorAll("#plist .orditem[data-k]").forEach(x => x.onclick = () => choose(Number(x.dataset.k)));
+      };
+      const choose = (k) => {
+        const it = items[k];
+        if (it.done) return;
+        if (it.i === next) {
+          it.done = true; it.pos = next + 1; next++; paint();
+          el.querySelector("#pMsg").textContent = next === steps.length ? "ترتيب صح كامل." : "صح، كمّل.";
+          if (next === steps.length) done && done();
+        } else {
+          const node = el.querySelector(`#plist .orditem[data-k="${k}"]`);
+          if (node) { node.classList.add("bad"); setTimeout(() => node.classList.remove("bad"), 600); }
+          el.querySelector("#pMsg").textContent = "مش دي الخطوة اللي بعدها.";
+        }
+      };
+      paint();
+    }
+  },
+
+  // ===== سباق الدقائق =====
+  sprint: {
+    title: "سباق الدقائق",
+    hint: "دقيقة واحدة، جاوب أسرع ما تقدر.",
+    draw(el, done, ctx) {
+      const pool = G_SHUFFLE((ctx && ctx.questions) || []);
+      const lessonId = ctx && ctx.lesson && ctx.lesson.id;
+      if (!pool.length) { el.innerHTML = '<p class="note center">مفيش أسئلة كفاية.</p>'; return; }
+      let i = 0, right = 0, wrong = 0, left = 60, lock = false;
+      el.innerHTML = `<div class="sbar"><span id="sTime">٠:٦٠</span><span id="sScore">صح 0 · غلط 0</span></div>
+        <div class="q" id="sQ" style="font-size:16px"></div><div class="tiles" id="sTiles"></div>
+        <p class="note center" id="sMsg"></p>`;
+      const tick = setInterval(() => {
+        left--;
+        const m = Math.floor(Math.max(0, left) / 60), s = Math.max(0, left) % 60;
+        el.querySelector("#sTime").textContent = m + ":" + (s < 10 ? "0" + s : s);
+        if (left <= 0) { clearInterval(tick); finish(); }
+      }, 1000);
+      const showQ = () => {
+        const q = pool[i % pool.length];
+        el.querySelector("#sQ").textContent = q.text;
+        el.querySelector("#sTiles").innerHTML = q.choices.map((c, j) => `<div class="tile" data-j="${j}"><span class="lt">${G_LETTERS[j] || j + 1}</span><span>${c}</span></div>`).join("");
+        el.querySelectorAll("#sTiles .tile").forEach(t => t.onclick = () => answer(q, Number(t.dataset.j), t));
+      };
+      const answer = async (q, j, node) => {
+        if (lock) return;
+        lock = true;
+        node.classList.add("sel");
+        let ok = false;
+        try { ok = await G_CHECK(lessonId, q.idx, j); } catch (e) { ok = false; }
+        if (ok) { right++; } else { wrong++; }
+        el.querySelector("#sScore").textContent = "صح " + right + " · غلط " + wrong;
+        node.style.background = ok ? G_BRAND : G_BAD;
+        await new Promise(r => setTimeout(r, 220));
+        i++; lock = false;
+        if (left > 0) showQ();
+      };
+      const finish = () => {
+        el.innerHTML = `<div class="cardish"><div class="big2">${right}</div>
+          <p class="note center">إجابة صح في دقيقة · ${wrong} غلط</p>
+          <button class="go" id="sAgain">جرّب تاني</button></div>`;
+        el.querySelector("#sAgain").onclick = () => window.SS_GAMES.sprint.draw(el, done, ctx);
+        done && done();
+      };
+      showQ();
+    }
+  },
+
+  // ===== السلم =====
+  ladder: {
+    title: "السلم",
+    hint: "خمس درجات بتصعب. تقدر تسحب نقاطك بعد كل سؤال.",
+    draw(el, done, ctx) {
+      const qs = G_TAKE(ctx && ctx.questions, 5);
+      const lessonId = ctx && ctx.lesson && ctx.lesson.id;
+      if (qs.length < 3) { el.innerHTML = '<p class="note center">مفيش أسئلة كفاية.</p>'; return; }
+      let step = 0, banked = 0, lock = false;
+      const rungs = [1, 2, 3, 4, 5];
+      const paint = () => {
+        el.querySelector("#lSteps").innerHTML = rungs.map(n =>
+          `<div class="rung ${n <= step ? "done" : ""} ${n === step + 1 ? "now" : ""}">${n}</div>`).join("");
+      };
+      el.innerHTML = `<div class="ladder" id="lSteps"></div>
+        <div class="q" id="lQ" style="font-size:16px"></div>
+        <div class="tiles" id="lTiles"></div>
+        <p class="note center" id="lMsg"></p>`;
+      paint();
+      const showQ = () => {
+        if (step >= qs.length) return finish("خلصت السلم");
+        const q = qs[step];
+        el.querySelector("#lQ").textContent = q.text;
+        el.querySelector("#lMsg").textContent = "نقاطك المحفوظة: " + banked;
+        el.querySelector("#lTiles").innerHTML = q.choices.map((c, j) => `<div class="tile" data-j="${j}"><span class="lt">${G_LETTERS[j] || j + 1}</span><span>${c}</span></div>`).join("");
+        el.querySelectorAll("#lTiles .tile").forEach(t => t.onclick = () => answer(q, Number(t.dataset.j), t));
+      };
+      const answer = async (q, j, node) => {
+        if (lock) return;
+        lock = true;
+        node.classList.add("sel");
+        let ok = false;
+        try { ok = await G_CHECK(lessonId, q.idx, j); } catch (e) { ok = false; }
+        if (!ok) { node.style.background = G_BAD; return finish("وقفت هنا"); }
+        node.style.background = G_BRAND;
+        banked += (step + 1) * 10;
+        step++; paint();
+        await new Promise(r => setTimeout(r, 250));
+        lock = false;
+        if (step >= qs.length) return finish("خلصت السلم");
+        el.querySelector("#lMsg").textContent = "نقاطك المحفوظة: " + banked;
+        showQ();
+      };
+      const finish = (why) => {
+        el.innerHTML = `<div class="cardish"><div class="big2">${banked}</div>
+          <p class="note center">${why} · النقاط اللي حافظتها</p>
+          <button class="go" id="lAgain">جرّب تاني</button></div>`;
+        el.querySelector("#lAgain").onclick = () => window.SS_GAMES.ladder.draw(el, done, ctx);
+        done && done();
+      };
+      showQ();
+    }
   }
 };
+
 </script>
 <script>
-const host = document.getElementById("games");
-const order = ["wheel","puzzle","memory","order"];
-order.forEach(key => {
+const ORDER = ["match","diagram","process","sprint","ladder","wheel","memory","order"];
+const NAMES = {match:"توصيل",diagram:"سمّي الأجزاء",process:"رتّب العملية",sprint:"سباق الدقائق",ladder:"السلم",wheel:"عجلة الحظ",memory:"الذاكرة",order:"رتّب القصة"};
+let QS = [];
+const cfg = window.SS_CONFIG;
+fetch(cfg.url + "/rest/v1/questions_public?lesson_id=eq.33333333-3333-3333-3333-333333333333&select=id,idx,text,choices&order=idx.asc", {headers:{apikey:cfg.key, Authorization:"Bearer "+cfg.key}})
+  .then(r => r.json())
+  .then(list => { QS = list || []; boot(); })
+  .catch(() => { QS = []; boot(); });
+function boot(){
+  const tabs = document.getElementById("tabs");
+  tabs.innerHTML = ORDER.map(k => "<div class=\"tab\" data-k=\"" + k + "\">" + NAMES[k] + "</div>").join("");
+  tabs.querySelectorAll(".tab").forEach(t => t.onclick = () => { location.hash = t.dataset.k; render(t.dataset.k); });
+  render((location.hash || "").replace("#","") || "match");
+}
+function render(key){
+  if (!window.SS_GAMES[key]) key = "match";
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.dataset.k === key));
   const g = window.SS_GAMES[key];
-  const card = document.createElement("div");
-  card.className = "card";
-  card.innerHTML = "<h3>" + g.title + "</h3><p class=\"note\">" + g.hint + "</p><div id=\"ga-" + key + "\"></div>";
-  host.appendChild(card);
-  g.draw(card.querySelector("#ga-" + key), () => {});
-});
+  document.getElementById("gTitle").textContent = g.title;
+  document.getElementById("gHint").textContent = g.hint;
+  const area = document.getElementById("ga");
+  area.innerHTML = "";
+  g.draw(area, () => {}, { questions: QS, lesson: { id: "33333333-3333-3333-3333-333333333333", title: "الغلاف المائي على كوكب الأرض" } });
+}
 </script>
 </body>
 </html>
