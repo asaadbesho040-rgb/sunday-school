@@ -93,10 +93,10 @@ function msg(id, text) { $(id).textContent = text || ""; }
 // الجوايز: على حسب الدرجة اللي جابها الطالب
 function renderPrize(score, total) {
   const pct = score / total;
-  const prize = pct === 1 ? { t: "وسام ذهبي 🥇", d: "درجة كاملة — ممتاز!" }
-    : pct >= 0.8 ? { t: "وسام فضي 🥈", d: "شغل كويس جدًا." }
-    : pct >= 0.6 ? { t: "نجمة ⭐", d: "كويس، وتقدر توصل لأحسن." }
-    : { t: "شهادة محاولة 📜", d: "جرّب الدرس تاني وتاخد وسام." };
+  const prize = pct === 1 ? { t: "وسام ذهبي", d: "درجة كاملة في الدرس." }
+    : pct >= 0.8 ? { t: "وسام فضي", d: "مستوى متقدم، قريب من الدرجة الكاملة." }
+    : pct >= 0.6 ? { t: "نجمة الدرس", d: "مستوى جيد، ويقدر يتحسن أكتر." }
+    : { t: "شهادة محاولة", d: "محاولة أولى مسجّلة، والإعادة بتحسّن النتيجة." };
   $("prizeBox").classList.remove("hide");
   $("prizeBox").innerHTML = `<b>${prize.t}</b><p class="note" style="margin:4px 0 0">${prize.d}</p>`;
 }
