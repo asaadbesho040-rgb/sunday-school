@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>معاينة الألعاب</title>
+<style>
+:root{--bg-1:#0C3A33;--bg-2:#072723;--surface:#FFFFFF;--surface-2:#F2F6F4;--ink:#12332C;--ink-2:#4F6B64;--brand:#1C6B5A;--brand-strong:#14503F;--accent:#C09A3E;--accent-soft:#F4EAD0;--line:#DDE7E2}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(170deg,var(--bg-1),var(--bg-2));color:#fff;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;min-height:100vh}
+.wrap{max-width:430px;margin:0 auto;padding:18px 14px 30px}
+.hd{font-size:13px;font-weight:700;opacity:.92;margin-bottom:12px}
+.card{background:var(--surface);color:var(--ink);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 14px 30px rgba(4,24,21,.35)}
+.card h3{margin:0 0 2px;font-size:16px}
+.card p.note{color:var(--ink-2);font-size:13px;margin:0 0 10px}
+.btnrow{display:flex;gap:8px;margin-top:12px}
+button{font:inherit;border:0;border-radius:10px;padding:10px 16px;background:var(--brand);color:#fff;font-weight:700;cursor:pointer}
+button:disabled{opacity:.55}
+.note.center{text-align:center;margin-top:10px}
+.wheelWrap{width:260px;margin:8px auto 0}
+.wheelPin{width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-top:14px solid var(--brand-strong);margin:0 auto -6px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:230px;margin:0 auto}
+.tile{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;background:var(--surface);border:1.5px solid var(--line);border-radius:10px;color:var(--ink);cursor:pointer}
+.tile.empty{background:var(--surface-2);border-style:dashed;cursor:default}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:290px;margin:0 auto}
+.fcard{aspect-ratio:1;display:flex;align-items:center;justify-content:center;background:var(--surface);border:1.5px solid var(--line);border-radius:10px;cursor:pointer;color:var(--brand)}
+.fcard.open{background:var(--accent-soft);border-color:var(--accent);color:#6B5217}
+.fcard.done{background:var(--surface-2);color:var(--line);cursor:default}
+.fcard svg{width:26px;height:26px}
+.orditem{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;margin-bottom:8px;background:var(--surface);color:var(--ink);cursor:pointer;font-weight:600;font-size:14px}
+.orditem span.n{width:22px;height:22px;border-radius:6px;background:var(--surface-2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--brand)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">معاينة الألعاب بعد التوحيد — مش متاحة للتلاميذ</div>
+  <div id="games"></div>
+</div>
+<script>
+// أربع ألعاب، كل درس ليه لعبة. كل لعبة بتشتغل جوه #gameArea وبترجّع رسالة صغيرة.
+// الألوان كلها من نظام واحد: أخضر العلامة + النحاسي، من غير إيموجي ولا توهّج.
+const G_BRAND = "#1C6B5A", G_DEEP = "#14503F", G_ACCENT = "#C09A3E", G_INK = "#12332C", G_LINE = "#DDE7E2", G_SOFT = "#F2F6F4";
+const G_ICONS = {
+  book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 016.5 3H19v16H6.5A2.5 2.5 0 004 21.5z"/><path d="M8 7h7M8 11h7"/></svg>',
+  leaf: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M20 4c0 9-5.5 13-11 13a5 5 0 01-5-5C4 7 10 4 20 4z"/><path d="M14 10L6 19"/></svg>',
+  drop: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3.5c3.2 3.8 6 6.9 6 10a6 6 0 11-12 0c0-3.1 2.8-6.2 6-10z"/></svg>',
+  star: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3.4l2.6 5.4 5.9.8-4.3 4.1 1.1 5.9L12 16.8l-5.3 2.8 1.1-5.9-4.3-4.1 5.9-.8z"/></svg>'
+};
+
+window.SS_GAMES = {
+  wheel: {
+    title: "عجلة الحظ",
+    hint: "لف العجلة وخذ جائزتك.",
+    draw(el, done) {
+      const prizes = ["وسام ذهبي", "نجمة", "كتاب", "درجة كاملة", "وسام فضي", "شهادة", "قلم", "هدية صغيرة"];
+      const fills = [G_BRAND, G_ACCENT, G_DEEP, G_ACCENT, G_BRAND, G_ACCENT, G_DEEP, G_ACCENT];
+      const inks  = ["#fff", "#2A2000", "#fff", "#2A2000", "#fff", "#2A2000", "#fff", "#2A2000"];
+      const N = prizes.length, R = 140, C = 150, stepDeg = 360 / N;
+      const pt = (a, r) => [C + r * Math.sin((a * Math.PI) / 180), C - r * Math.cos((a * Math.PI) / 180)];
+      let wedges = "", labels = "";
+      for (let i = 0; i < N; i++) {
+        const a0 = i * stepDeg, a1 = (i + 1) * stepDeg;
+        const [x0, y0] = pt(a0, R), [x1, y1] = pt(a1, R);
+        wedges += `<path d="M${C},${C} L${x0},${y0} A${R},${R} 0 0 1 ${x1},${y1} Z" fill="${fills[i]}" stroke="#fff" stroke-width="2"/>`;
+        const am = a0 + stepDeg / 2, [tx, ty] = pt(am, R * 0.62);
+        labels += `<text x="${tx}" y="${ty}" fill="${inks[i]}" font-size="12" font-weight="700" text-anchor="middle" dominant-baseline="middle" transform="rotate(${am} ${tx} ${ty})">${prizes[i]}</text>`;
+      }
+      el.innerHTML = `<div class="wheelWrap"><div class="wheelPin"></div>
+        <svg id="wheelSvg" viewBox="0 0 300 300" width="260" height="260" role="img" aria-label="عجلة الحظ">
+          <g id="wheelG">${wedges}${labels}<circle cx="${C}" cy="${C}" r="15" fill="${G_DEEP}" stroke="#fff" stroke-width="3"/></g>
+        </svg></div>
+        <div class="btnrow" style="justify-content:center"><button id="spin">لف العجلة</button></div>
+        <p class="note center" id="wheelMsg"></p>`;
+      const g = el.querySelector("#wheelG"), btn = el.querySelector("#spin"), out = el.querySelector("#wheelMsg");
+      let deg = 0, spinning = false;
+      const svg = el.querySelector("#wheelSvg");
+      const spin = () => {
+        if (spinning) return;
+        spinning = true;
+        btn.disabled = true;
+        const pick = Math.floor(Math.random() * N);
+        const start = deg;
+        const target = start + 360 * 4 + (360 - (pick * stepDeg + stepDeg / 2));
+        const dur = 3200, t0 = performance.now();
+        out.textContent = "بتلف…";
+        const step = (now) => {
+          const p = Math.min(1, (now - t0) / dur);
+          const eased = 1 - Math.pow(1 - p, 3);
+          deg = start + (target - start) * eased;
+          g.setAttribute("transform", `rotate(${deg} ${C} ${C})`);
+          if (p < 1) { requestAnimationFrame(step); }
+          else { spinning = false; btn.disabled = false; out.textContent = "مبروك! كسبت: " + prizes[pick]; done && done(); }
+        };
+        requestAnimationFrame(step);
+      };
+      btn.onclick = spin;
+      if (svg) svg.onclick = spin;
+    }
+  },
+  puzzle: {
+    title: "البازل",
+    hint: "حرّك المربعات لحد ما ترتّب الأرقام 1 إلى 8.",
+    draw(el, done) {
+      const NEI = [[0,1],[1,2],[3,4],[4,5],[6,7],[7,8],[0,3],[1,4],[2,5],[3,6],[4,7],[5,8]];
+      const nb = (i) => NEI.filter(p => p.includes(i)).map(p => (p[0] === i ? p[1] : p[0]));
+      let tiles = [1,2,3,4,5,6,7,8,0];
+      let blank = 8;
+      for (let k = 0; k < 80; k++) {
+        const opts = nb(blank);
+        const t = opts[Math.floor(Math.random() * opts.length)];
+        const tmp = tiles[t]; tiles[t] = tiles[blank]; tiles[blank] = tmp; blank = t;
+      }
+      el.innerHTML = '<div class="grid3" id="pgrid"></div><p class="note center" id="pmsg">حرّك المربع اللي جنب الفراغ.</p>';
+      const draw = () => {
+        el.querySelector("#pgrid").innerHTML = tiles.map((t, i) => `<div class="tile ${t ? "" : "empty"}" data-i="${i}">${t ? t : ""}</div>`).join("");
+        el.querySelectorAll(".tile").forEach(x => x.onclick = () => move(Number(x.dataset.i)));
+      };
+      const move = (i) => {
+        const b = tiles.indexOf(0);
+        if (!nb(b).includes(i)) return;
+        const tmp = tiles[i]; tiles[i] = tiles[b]; tiles[b] = tmp;
+        draw();
+        if (tiles.join() === "1,2,3,4,5,6,7,8,0") {
+          el.querySelector("#pmsg").textContent = "خلصتها! بازل كامل.";
+          done && done();
+        }
+      };
+      draw();
+    }
+  },
+  memory: {
+    title: "لعبة الذاكرة",
+    hint: "اقلّب الكروت ولاقي الأزواج المتشابهة.",
+    draw(el, done) {
+      const icons = [G_ICONS.book, G_ICONS.leaf, G_ICONS.drop, G_ICONS.star];
+      let deck = [...icons, ...icons].sort(() => Math.random() - 0.5);
+      let open = [], donePairs = 0, lock = false;
+      el.innerHTML = '<div class="cards" id="mcards"></div><p class="note center" id="mmsg">لاقي ٤ أزواج.</p>';
+      const render = () => {
+        el.querySelector("#mcards").innerHTML = deck.map((c, i) => `<div class="fcard ${c === "" ? "done" : ""}" data-i="${i}">${c === "" ? G_ICONS.star : (open.includes(i) ? c : "")}</div>`).join("");
+        el.querySelectorAll(".fcard").forEach(x => x.onclick = () => flip(Number(x.dataset.i)));
+      };
+      const flip = (i) => {
+        if (lock || deck[i] === "" || open.includes(i)) return;
+        open.push(i); render();
+        if (open.length === 2) {
+          lock = true;
+          const [a, b] = open;
+          if (deck[a] === deck[b]) {
+            deck[a] = ""; deck[b] = ""; open = []; donePairs++; lock = false; render();
+            if (donePairs === 4) { el.querySelector("#mmsg").textContent = "كل الأزواج خلصت."; done && done(); }
+          } else {
+            setTimeout(() => { open = []; lock = false; render(); }, 700);
+          }
+        }
+      };
+      render();
+    }
+  },
+  order: {
+    title: "رتّب القصة",
+    hint: "دوس على الأحداث بالترتيب الصح من الأول للآخر.",
+    draw(el, done) {
+      const events = [
+        "الابن الصغير طلب نصيبه من الميراث",
+        "ساب البيت وراح كورة بعيدة",
+        "صرف كل فلوسه في التبذير",
+        "اشتغل راعي خنازير وجاع",
+        "رجع لأبوه فاستقبله بفرح"
+      ];
+      const right = events.map((t, i) => ({ t, i })).sort(() => Math.random() - 0.5);
+      let picked = [];
+      el.innerHTML = '<div id="olist"></div><p class="note center" id="omsg">اختار الحدث الأول.</p>';
+      const render = () => {
+        el.querySelector("#olist").innerHTML = right.map((e, k) => picked.includes(k) ? "" :
+          `<div class="orditem" data-k="${k}"><span class="n">${picked.length + 1}</span>${e.t}</div>`).join("");
+        el.querySelectorAll(".orditem").forEach(x => x.onclick = () => choose(Number(x.dataset.k)));
+      };
+      const choose = (k) => {
+        picked.push(k); render();
+        if (picked.length === events.length) {
+          const ok = picked.every((k2, idx) => right[k2].i === idx);
+          el.querySelector("#omsg").textContent = ok ? "ترتيب صح كامل." : "قربت! جرّب تاني من الأول.";
+          if (ok) done && done();
+          if (!ok) setTimeout(() => { picked = []; render(); el.querySelector("#omsg").textContent = "اختار الحدث الأول."; }, 1200);
+        }
+      };
+      render();
+    }
+  }
+};
+
+</script>
+<script>
+const host = document.getElementById("games");
+const order = ["wheel","puzzle","memory","order"];
+order.forEach(key => {
+  const g = window.SS_GAMES[key];
+  const card = document.createElement("div");
+  card.className = "card";
+  card.innerHTML = "<h3>" + g.title + "</h3><p class=\"note\">" + g.hint + "</p><div id=\"ga-" + key + "\"></div>";
+  host.appendChild(card);
+  g.draw(card.querySelector("#ga-" + key), () => {});
+});
+</script>
+</body>
+</html>
