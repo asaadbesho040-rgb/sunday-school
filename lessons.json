@@ -19,5 +19,12 @@
   "sort": 2,
   "game": "ladder",
   "file": "lesson-3.json"
+ },
+ {
+  "id": "38fef0aa-f185-48c5-a406-5768a3cb869f",
+  "title": "المحاليل المائية وخواصها الجمعية",
+  "sort": 3,
+  "game": "sprint",
+  "file": "lesson-4.json"
  }
 ]
