@@ -37,19 +37,20 @@ async function start() {
 
 async function loadLessons() {
   msg("whoMsg", "");
-  // درسين اتجربوا واتشالوا من العرض لحد ما صفوفهم تتمسح من القاعدة.
-  const HIDDEN = ["11111111-1111-1111-1111-111111111111", "22222222-2222-2222-2222-222222222222"];
-  const rowsAll = await api("lessons?active=eq.true&select=id,title,game&order=sort.asc");
-  const rows = (rowsAll || []).filter(l => !HIDDEN.includes(l.id));
-  $("lessons").innerHTML = rows.map(l => `<div class="lesson" data-id="${l.id}" data-title="${l.title}" data-game="${l.game || 'wheel'}"><b>${l.title}</b><span class="pill">ابدأ</span></div>`).join("") || "<p class='note'>مفيش دروس متاحة دلوقتي.</p>";
-  $("lessons").querySelectorAll(".lesson").forEach(el => el.onclick = () => openLesson(el.dataset.id, el.dataset.title, el.dataset.game));
+  const res = await fetch("lessons.json?v=8", { cache: "no-store" });
+  const rows = await res.json();
+  window.SS_LESSONS = rows;
+  $("lessons").innerHTML = rows.map(l => `<div class="lesson" data-id="${l.id}" data-title="${l.title}" data-game="${l.game || 'wheel'}" data-file="${l.file}"><b>${l.title}</b><span class="pill">ابدأ</span></div>`).join("") || "<p class='note'>مفيش دروس متاحة دلوقتي.</p>";
+  $("lessons").querySelectorAll(".lesson").forEach(el => el.onclick = () => openLesson(el.dataset.id, el.dataset.title, el.dataset.game, el.dataset.file));
   show("stepLesson");
 }
 
-async function openLesson(id, title, game) {
+async function openLesson(id, title, game, file) {
   lesson = { id, title, game: game || "wheel" };
   $("quizTitle").textContent = title;
-  questions = await api("questions_public?lesson_id=eq." + id + "&select=id,idx,text,choices&order=idx.asc");
+  const fres = await fetch((file || "lesson-1.json") + "?v=8", { cache: "no-store" });
+  const ldata = await fres.json();
+  questions = (ldata.questions || []).slice().sort((a, b) => a.idx - b.idx);
   $("questions").innerHTML = questions.map((q, i) => `
     <div class="card q" data-q="${i}">
       <b>${i + 1}. ${q.text}</b>
@@ -72,8 +73,8 @@ async function submit() {
   if (answers.some(a => a < 0)) return msg("quizMsg", "جاوب على كل الأسئلة الأول.");
   msg("quizMsg", "بيتصحّح…");
   try {
-    const res = await api("rpc/score_lesson", { method: "POST", body: JSON.stringify({ p_lesson: lesson.id, p_answers: answers }) });
-    const { score, total } = Array.isArray(res) ? res[0] : res;
+    const score = questions.reduce((n, q, i) => n + (answers[i] === q.correct ? 1 : 0), 0);
+    const total = questions.length;
     await api("scores", { method: "POST", body: JSON.stringify([{ student_id: student.id, lesson_id: lesson.id, score, total }]), headers: { Prefer: "return=minimal" } });
     $("scoreNum").textContent = score + " / " + total;
     renderPrize(score, total);

@@ -19,12 +19,22 @@ async function load() {
   $("panel").classList.remove("hide");
   try {
     // نفس الدرسين المخفيين من صفحة الطالب ما يظهروش هنا كمان.
-  const HIDDEN = ["11111111-1111-1111-1111-111111111111", "22222222-2222-2222-2222-222222222222"];
-  const rowsAll = await api("scores?select=score,total,created_at,lesson_id,students(name,phone),lessons(title)&order=created_at.desc");
-  const rows = (rowsAll || []).filter(r => !HIDDEN.includes(r.lesson_id));
+  const lres = await fetch("lessons.json?v=8", { cache: "no-store" });
+  const lessonsFile = await lres.json();
+  const TITLES = {}, QCOUNT = {};
+  for (const l of lessonsFile) {
+    TITLES[l.id] = l.title;
+    try {
+      const fres = await fetch(l.file + "?v=8", { cache: "no-store" });
+      const ld = await fres.json();
+      QCOUNT[l.id] = (ld.questions || []).length;
+    } catch (e) { QCOUNT[l.id] = null; }
+  }
+  const rowsAll = await api("scores?select=score,total,created_at,lesson_id,students(name,phone)&order=created_at.desc");
+  const rows = (rowsAll || []).filter(r => TITLES[r.lesson_id] && (QCOUNT[r.lesson_id] == null || r.total === QCOUNT[r.lesson_id]));
     const byLesson = {};
     rows.forEach(r => {
-      const t = r.lessons ? r.lessons.title : "—";
+      const t = TITLES[r.lesson_id] || "—";
       (byLesson[t] = byLesson[t] || []).push(r);
     });
     $("summary").innerHTML = Object.keys(byLesson).length
@@ -35,7 +45,7 @@ async function load() {
       : "<p class='note'>مفيش درجات متسجلة لسه.</p>";
     $("rows").innerHTML = rows.length
       ? `<table><thead><tr><th>الطالب</th><th>الموبايل</th><th>الدرس</th><th>الدرجة</th><th>التاريخ</th></tr></thead><tbody>` +
-        rows.map(r => `<tr><td>${r.students ? r.students.name : "—"}</td><td dir="ltr">${r.students ? r.students.phone : "—"}</td><td>${r.lessons ? r.lessons.title : "—"}</td><td><b>${r.score}/${r.total}</b></td><td>${new Date(r.created_at).toLocaleDateString("ar-EG", { day: "numeric", month: "short" })}</td></tr>`).join("") +
+        rows.map(r => `<tr><td>${r.students ? r.students.name : "—"}</td><td dir="ltr">${r.students ? r.students.phone : "—"}</td><td>${TITLES[r.lesson_id] || "—"}</td><td><b>${r.score}/${r.total}</b></td><td>${new Date(r.created_at).toLocaleDateString("ar-EG", { day: "numeric", month: "short" })}</td></tr>`).join("") +
         "</tbody></table>"
       : "<p class='note'>مفيش درجات لسه.</p>";
   } catch (e) {
