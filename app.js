@@ -37,7 +37,10 @@ async function start() {
 
 async function loadLessons() {
   msg("whoMsg", "");
-  const rows = await api("lessons?active=eq.true&select=id,title,game&order=sort.asc");
+  // درسين اتجربوا واتشالوا من العرض لحد ما صفوفهم تتمسح من القاعدة.
+  const HIDDEN = ["11111111-1111-1111-1111-111111111111", "22222222-2222-2222-2222-222222222222"];
+  const rowsAll = await api("lessons?active=eq.true&select=id,title,game&order=sort.asc");
+  const rows = (rowsAll || []).filter(l => !HIDDEN.includes(l.id));
   $("lessons").innerHTML = rows.map(l => `<div class="lesson" data-id="${l.id}" data-title="${l.title}" data-game="${l.game || 'wheel'}"><b>${l.title}</b><span class="pill">ابدأ</span></div>`).join("") || "<p class='note'>مفيش دروس متاحة دلوقتي.</p>";
   $("lessons").querySelectorAll(".lesson").forEach(el => el.onclick = () => openLesson(el.dataset.id, el.dataset.title, el.dataset.game));
   show("stepLesson");
