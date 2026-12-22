@@ -37,7 +37,7 @@ async function start() {
 
 async function loadLessons() {
   msg("whoMsg", "");
-  const res = await fetch("lessons.json?v=8", { cache: "no-store" });
+  const res = await fetch("lessons.json?v=9", { cache: "no-store" });
   const rows = await res.json();
   window.SS_LESSONS = rows;
   $("lessons").innerHTML = rows.map(l => `<div class="lesson" data-id="${l.id}" data-title="${l.title}" data-game="${l.game || 'wheel'}" data-file="${l.file}"><b>${l.title}</b><span class="pill">ابدأ</span></div>`).join("") || "<p class='note'>مفيش دروس متاحة دلوقتي.</p>";
@@ -48,7 +48,7 @@ async function loadLessons() {
 async function openLesson(id, title, game, file) {
   lesson = { id, title, game: game || "wheel" };
   $("quizTitle").textContent = title;
-  const fres = await fetch((file || "lesson-1.json") + "?v=8", { cache: "no-store" });
+  const fres = await fetch((file || "lesson-1.json") + "?v=9", { cache: "no-store" });
   const ldata = await fres.json();
   questions = (ldata.questions || []).slice().sort((a, b) => a.idx - b.idx);
   $("questions").innerHTML = questions.map((q, i) => `
