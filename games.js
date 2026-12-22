@@ -19,17 +19,8 @@ const G_REST = async (path, opts = {}) => {
   return t ? JSON.parse(t) : null;
 };
 
-// بنسأل القاعدة نفسها عن صحة الإجابة، من غير ما نعرف مفتاح الحل في المتصفح.
-const G_SCORE = async (lessonId, answers) => {
-  const res = await G_REST("rpc/score_lesson", { method: "POST", body: JSON.stringify({ p_lesson: lessonId, p_answers: answers }) });
-  const row = Array.isArray(res) ? res[0] : res;
-  return row && typeof row.score === "number" ? row.score : 0;
-};
-const G_CHECK = async (lessonId, idx, choice) => {
-  const arr = new Array(idx + 1).fill(99);
-  arr[idx] = choice;
-  return (await G_SCORE(lessonId, arr)) > 0;
-};
+// الإجابة الصح بقت جوه ملف الدرس نفسه.
+const G_CHECK = (q, choice) => !!q && q.correct === choice;
 
 const G_SHUFFLE = (a) => a.map((v) => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map((p) => p[1]);
 const G_TAKE = (arr, n) => G_SHUFFLE(arr || []).slice(0, n);
@@ -182,10 +173,7 @@ window.SS_GAMES = {
       // بنجيب الإجابة الصح لكل سؤال من القاعدة مرة واحدة في أول اللعبة
       const pairs = [];
       for (const q of qs) {
-        let correct = -1;
-        for (let j = 0; j < q.choices.length; j++) {
-          if (await G_CHECK(lessonId, q.idx, j)) { correct = j; break; }
-        }
+        const correct = typeof q.correct === "number" ? q.correct : -1;
         if (correct >= 0) pairs.push({ q, answer: q.choices[correct] });
       }
       if (pairs.length < 3) { el.innerHTML = '<p class="note center">مش قادرين نجهّز اللعبة دلوقتي، جرّب تاني.</p>'; return; }
@@ -340,8 +328,7 @@ window.SS_GAMES = {
         if (lock) return;
         lock = true;
         node.classList.add("sel");
-        let ok = false;
-        try { ok = await G_CHECK(lessonId, q.idx, j); } catch (e) { ok = false; }
+        const ok = G_CHECK(q, j);
         if (ok) { right++; } else { wrong++; }
         el.querySelector("#sScore").textContent = "صح " + right + " · غلط " + wrong;
         node.style.background = ok ? G_BRAND : G_BAD;
@@ -391,8 +378,7 @@ window.SS_GAMES = {
         if (lock) return;
         lock = true;
         node.classList.add("sel");
-        let ok = false;
-        try { ok = await G_CHECK(lessonId, q.idx, j); } catch (e) { ok = false; }
+        const ok = G_CHECK(q, j);
         if (!ok) { node.style.background = G_BAD; return finish("وقفت هنا"); }
         node.style.background = G_BRAND;
         banked += (step + 1) * 10;
