@@ -294,7 +294,7 @@ window.SS_GAMES = {
     hint: "اختار المصطلح وحطه في مكانه على الرسمة.",
     draw(el, done, ctx) {
       const data = G_DIAGRAM[ctx && ctx.lesson && ctx.lesson.id];
-      if (!data) { el.innerHTML = '<p class="note center">الرسمة دي لسه مش جاهزة للدرس ده.</p>'; return; }
+      if (!data) { return window.SS_GAMES.match.draw(el, done, ctx); }
       const terms = G_SHUFFLE(data.terms.slice()).map(n => ({ name: n, done: false }));
       const slots = data.slots.map(s => ({ x: s.x, y: s.y, lx: s.lx, ly: s.ly, a: s.a, done: false }));
       let picked = null, solved = 0;
@@ -355,7 +355,7 @@ window.SS_GAMES = {
     hint: "رتّب خطوات العملية من الأول للآخر.",
     draw(el, done, ctx) {
       const steps = G_STEPS[ctx && ctx.lesson && ctx.lesson.id];
-      if (!steps) { el.innerHTML = '<p class="note center">الخطوات دي لسه مش جاهزة للدرس ده.</p>'; return; }
+      if (!steps) { return window.SS_GAMES.match.draw(el, done, ctx); }
       const items = G_SHUFFLE(steps.map((t, i) => ({ t, i })));
       let next = 0;
       el.innerHTML = '<div id="plist"></div><p class="note center" id="pMsg">اختار الخطوة الأولى.</p>';
