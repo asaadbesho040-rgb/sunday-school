@@ -75,13 +75,17 @@ async function submit() {
   try {
     const score = questions.reduce((n, q, i) => n + (answers[i] === q.correct ? 1 : 0), 0);
     const total = questions.length;
-    await api("scores", { method: "POST", body: JSON.stringify([{ student_id: student.id, lesson_id: lesson.id, score, total }]), headers: { Prefer: "return=minimal" } });
+    let saved = true;
+    try {
+      await api("scores", { method: "POST", body: JSON.stringify([{ student_id: student.id, lesson_id: lesson.id, score, total }]), headers: { Prefer: "return=minimal" } });
+    } catch (eSave) { saved = false; }
     $("scoreNum").textContent = score + " / " + total;
     renderPrize(score, total);
     $("scoreLine").textContent = `أهلاً ${student.name} — نتيجتك في «${lesson.title}»`;
     $("scoreBar").style.width = Math.round((score / total) * 100) + "%";
+    if (!saved) $("scoreLine").textContent += " — النتيجة اتحسبت على الشاشة بس مش متسجّلة في كشف المدرّس.";
     show("stepDone");
-  } catch (e) { msg("quizMsg", "مقدرناش نسجّل النتيجة، جرّب تاني."); }
+  } catch (e) { msg("quizMsg", "حصلت مشكلة، جرّب تاني."); }
 }
 
 function msg(id, text) { $(id).textContent = text || ""; }
