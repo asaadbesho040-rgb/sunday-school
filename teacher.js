@@ -18,7 +18,10 @@ async function load() {
   $("gate").classList.add("hide");
   $("panel").classList.remove("hide");
   try {
-    const rows = await api("scores?select=score,total,created_at,students(name,phone),lessons(title)&order=created_at.desc");
+    // نفس الدرسين المخفيين من صفحة الطالب ما يظهروش هنا كمان.
+  const HIDDEN = ["11111111-1111-1111-1111-111111111111", "22222222-2222-2222-2222-222222222222"];
+  const rowsAll = await api("scores?select=score,total,created_at,lesson_id,students(name,phone),lessons(title)&order=created_at.desc");
+  const rows = (rowsAll || []).filter(r => !HIDDEN.includes(r.lesson_id));
     const byLesson = {};
     rows.forEach(r => {
       const t = r.lessons ? r.lessons.title : "—";
