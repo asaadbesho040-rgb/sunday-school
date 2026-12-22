@@ -28,7 +28,7 @@ body{background:linear-gradient(160deg,#0b6e5b 0%,#084b46 55%,#05332f 100%);min-
 .plus.show{opacity:1;transform:translateY(0)}
 .medal{font-size:54px;text-align:center;margin:6px 0}
 .big{font-size:34px;font-weight:900;text-align:center;color:var(--deep)}
-.stars{display:flex;justify-content:center;gap:6px;font-size:22px;margin:10px 0}
+.stars{display:flex;justify-content:center;gap:6px;font-size:22px;margin:10px 0;color:#f5b301}
 input{width:100%;padding:12px;border-radius:14px;border:1px solid #d8f0df;font:inherit;margin-top:8px}
 .lesson{background:#fff;color:var(--ink2);border-radius:20px;padding:14px;margin-top:10px;display:flex;justify-content:space-between;align-items:center;font-weight:800;cursor:pointer}
 .pill{background:var(--lime);color:#123d1a;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:900}
@@ -67,7 +67,7 @@ input{width:100%;padding:12px;border-radius:14px;border:1px solid #d8f0df;font:i
   <div id="stepDone" class="hide">
     <div class="card" style="margin-top:14px">
       <div class="medal" id="medal">🥇</div>
-      <div class="big" id="scoreNum">0 / 0</div>
+      <div class="big" id="scoreNum" dir="ltr">0 / 0</div>
       <div class="stars" id="starRow"></div>
       <p style="text-align:center;font-weight:800" id="prizeName"></p>
       <p class="note" style="text-align:center;color:#7d9b92" id="prizeDesc"></p>
@@ -170,7 +170,7 @@ async function finish(){
     $("prizeName").textContent = prize.t;
     $("prizeDesc").textContent = prize.d;
     const filled = Math.round(pct*5);
-    $("starRow").innerHTML = [1,2,3,4,5].map(i=>'<span style="opacity:'+(i<=filled?1:.25)+'">★</span>').join("");
+    $("starRow").innerHTML = [1,2,3,4,5].map(i=>'<span style="color:'+(i<=filled?"#f5b301":"#dbe5e1")+'">★</span>').join("");
     show("stepDone");
   }catch(e){ alert("مقدرناش نسجّل النتيجة، جرّب تاني."); }
 }
