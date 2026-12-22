@@ -6,59 +6,78 @@
 <title>مدارس الأحد — مسار النجوم</title>
 <link rel="stylesheet" href="style.css">
 <style>
-:root{--deep:#0b6e5b;--deep2:#05332f;--lime:#b6f36b;--ink2:#0d2b26}
-body{background:linear-gradient(160deg,#0b6e5b 0%,#084b46 55%,#05332f 100%);min-height:100vh;margin:0;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;color:#fff}
-.wrap{max-width:430px;margin:0 auto;padding:16px 14px 24px}
-.hd{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800}
-.pts{background:var(--lime);color:#123d1a;border-radius:999px;padding:6px 12px;font-weight:900}
-.path{display:flex;align-items:center;justify-content:space-between;margin:16px 2px 8px}
-.dot{width:13px;height:13px;border-radius:50%;background:rgba(255,255,255,.22);transition:.25s}
-.dot.on{background:var(--lime);box-shadow:0 0 0 4px rgba(182,243,107,.16)}
-.dot.now{width:21px;height:21px;background:#fff;box-shadow:0 0 0 5px rgba(255,255,255,.14)}
-.card{background:rgba(255,255,255,.98);color:var(--ink2);border-radius:26px;padding:18px 16px;box-shadow:0 16px 34px rgba(0,0,0,.3)}
-.tag{display:inline-flex;align-items:center;gap:6px;background:#e6fbe3;color:#1c6b2c;border-radius:999px;padding:5px 10px;font-size:12px;font-weight:900}
-.q{font-size:19px;font-weight:800;line-height:1.7;margin:12px 0 14px}
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.tile{background:#f3fbf6;border:2px solid #d8f0df;border-radius:20px;padding:14px 10px;text-align:center;font-size:14px;font-weight:800;cursor:pointer;transition:.15s;min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
-.tile .lt{width:30px;height:30px;border-radius:50%;background:#dff3e6;color:#14603a;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px}
-.tile.sel{background:var(--deep);border-color:var(--deep);color:#fff}
-.tile.sel .lt{background:rgba(255,255,255,.2);color:#fff}
-.go{width:100%;margin-top:14px;height:56px;border:0;border-radius:20px;background:var(--lime);color:#123d1a;font-weight:900;font-size:18px;cursor:pointer}
-.plus{position:fixed;left:22px;bottom:96px;background:var(--lime);color:#123d1a;border-radius:999px;padding:8px 14px;font-weight:900;font-size:14px;opacity:0;transform:translateY(8px);transition:.25s}
-.plus.show{opacity:1;transform:translateY(0)}
-.medal{font-size:54px;text-align:center;margin:6px 0}
-.big{font-size:34px;font-weight:900;text-align:center;color:var(--deep)}
-.stars{display:flex;justify-content:center;gap:6px;font-size:22px;margin:10px 0;color:#f5b301}
-input{width:100%;padding:12px;border-radius:14px;border:1px solid #d8f0df;font:inherit;margin-top:8px}
-.lesson{background:#fff;color:var(--ink2);border-radius:20px;padding:14px;margin-top:10px;display:flex;justify-content:space-between;align-items:center;font-weight:800;cursor:pointer}
-.pill{background:var(--lime);color:#123d1a;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:900}
+:root{
+  --bg-1:#0C3A33;--bg-2:#072723;
+  --surface:#FFFFFF;--surface-2:#F2F6F4;
+  --ink:#12332C;--ink-2:#4F6B64;
+  --brand:#1C6B5A;--brand-strong:#14503F;
+  --accent:#C09A3E;--accent-soft:#F4EAD0;--accent-ink:#6B5217;
+  --line:#DDE7E2;--bad:#A6402F;
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:#fff;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;background:linear-gradient(170deg,var(--bg-1) 0%,var(--bg-2) 100%)}
+.wrap{max-width:430px;margin:0 auto;padding:18px 14px 28px}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.hd .ttl{font-size:13px;font-weight:700;letter-spacing:.2px;opacity:.92}
+.pts{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700}
+.pts svg{width:13px;height:13px}
+.bar{height:4px;border-radius:99px;background:rgba(255,255,255,.16);margin:14px 0 10px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .3s}
+.card{background:var(--surface);color:var(--ink);border-radius:16px;padding:18px 16px;box-shadow:0 14px 30px rgba(4,24,21,.35)}
+.lbl{font-size:12px;font-weight:700;color:var(--ink-2);letter-spacing:.3px}
+h1.t{font-size:19px;margin:6px 0 4px;font-weight:800}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--accent-soft);color:var(--accent-ink);border-radius:8px;padding:4px 9px;font-size:12px;font-weight:700}
+.q{font-size:18px;font-weight:700;line-height:1.75;margin:12px 0;color:var(--ink)}
+.art{display:flex;justify-content:center;margin:0 0 12px}
+.art svg{width:190px;height:auto}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile{background:var(--surface-2);border:1.5px solid var(--line);border-radius:12px;padding:12px 10px;font-size:14px;font-weight:600;cursor:pointer;transition:.15s;min-height:88px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;color:var(--ink)}
+.tile .lt{width:24px;height:24px;border-radius:6px;background:#fff;border:1px solid var(--line);color:var(--brand);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+.tile.sel{background:var(--brand);border-color:var(--brand);color:#fff}
+.tile.sel .lt{background:rgba(255,255,255,.18);border-color:transparent;color:#fff}
+.go{width:100%;margin-top:12px;height:50px;border:0;border-radius:12px;background:var(--brand);color:#fff;font-weight:700;font-size:16px;cursor:pointer}
+.go.alt{background:transparent;color:var(--brand);border:1.5px solid var(--line)}
+input{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);font:inherit;margin-top:8px;background:#FBFDFC;color:var(--ink)}
+.lesson{background:var(--surface);color:var(--ink);border-radius:14px;padding:15px;margin-top:10px;display:flex;justify-content:space-between;align-items:center;font-weight:700;cursor:pointer}
+.lesson .pill{background:var(--accent-soft);color:var(--accent-ink);border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700}
 .hide{display:none!important}
-.note{color:#9fd8c6;font-size:13px}
+.note{color:var(--ink-2);font-size:13px;margin:6px 0 0}
+.err{color:var(--bad);font-size:13px;margin:6px 0 0}
+.badge{display:flex;justify-content:center;margin:2px 0 8px}
+.badge svg{width:92px;height:92px}
+.score{font-size:36px;font-weight:800;text-align:center;color:var(--brand-strong);letter-spacing:.5px}
+.stars{display:flex;justify-content:center;gap:5px;margin:10px 0}
+.stars svg{width:18px;height:18px}
+.prize{text-align:center;font-weight:800;font-size:17px;color:var(--ink);margin:2px 0 0}
+.pdesc{text-align:center;color:var(--ink-2);font-size:13px;margin:4px 0 0}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="hd"><div>مسار النجوم · الغلاف المائي</div><div class="pts" id="pts">⭐ 0 نقطة</div></div>
+  <div class="hd"><div class="ttl" id="topTitle">مسار النجوم</div><div class="pts" id="pts"></div></div>
 
   <div id="stepWho">
     <div class="card" style="margin-top:14px">
-      <b style="font-size:18px">ابدأ باسمك</b>
-      <p class="note" style="color:#7d9b92">الاسم ورقم الموبايل بس.</p>
+      <div class="lbl">البداية</div>
+      <h1 class="t">اكتب اسمك</h1>
+      <p class="note">الاسم ورقم الموبايل بس، والرقم بيتميّز بيه درجاتك.</p>
       <input id="name" placeholder="الاسم بالكامل">
       <input id="phone" inputmode="numeric" placeholder="رقم الموبايل">
       <button class="go" id="goWho">التالي</button>
-      <p class="note" id="whoMsg" style="color:#b4322f"></p>
+      <p class="err" id="whoMsg"></p>
     </div>
   </div>
 
   <div id="stepLesson" class="hide">
-    <div id="lessons" style="margin-top:12px"></div>
+    <div class="lbl" style="margin:14px 2px 6px">الدرس</div>
+    <div id="lessons"></div>
   </div>
 
   <div id="stepQuiz" class="hide">
-    <div class="path" id="path"></div>
+    <div class="bar" id="progWrap"><i id="prog"></i></div>
     <div class="card">
-      <span class="tag" id="tag">🎯 جاوب صح وهتاخد 10 نقط</span>
+      <span class="chip" id="tag">١٠ نقاط للإجابة الصحيحة</span>
+      <div class="art" id="art"></div>
       <div class="q" id="qtext"></div>
       <div class="tiles" id="tiles"></div>
     </div>
@@ -66,17 +85,16 @@ input{width:100%;padding:12px;border-radius:14px;border:1px solid #d8f0df;font:i
 
   <div id="stepDone" class="hide">
     <div class="card" style="margin-top:14px">
-      <div class="medal" id="medal">🥇</div>
-      <div class="big" id="scoreNum" dir="ltr">0 / 0</div>
+      <div class="badge" id="medal"></div>
+      <div class="score" id="scoreNum" dir="ltr">0 / 0</div>
       <div class="stars" id="starRow"></div>
-      <p style="text-align:center;font-weight:800" id="prizeName"></p>
-      <p class="note" style="text-align:center;color:#7d9b92" id="prizeDesc"></p>
-      <button class="go" id="again">الدرس تاني</button>
-      <button class="go" id="toLessons" style="background:#0b6e5b;color:#fff;margin-top:8px">رجوع للدروس</button>
+      <p class="prize" id="prizeName"></p>
+      <p class="pdesc" id="prizeDesc"></p>
+      <button class="go" id="again">إعادة الدرس</button>
+      <button class="go alt" id="toLessons">رجوع للدروس</button>
     </div>
   </div>
 </div>
-<div class="plus" id="plus">+10</div>
 <script src="config.js"></script>
 <script>
 const {url:SB, key:KEY} = window.SS_CONFIG;
@@ -84,6 +102,19 @@ const H = {apikey:KEY, Authorization:"Bearer "+KEY, "Content-Type":"application/
 const $ = id => document.getElementById(id);
 const HIDDEN = ["11111111-1111-1111-1111-111111111111","22222222-2222-2222-2222-222222222222"];
 let student=null, lesson=null, questions=[], answers=[], idx=0, points=0;
+
+const STAR_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3.4l2.6 5.4 5.9.8-4.3 4.1 1.1 5.9L12 16.8l-5.3 2.8 1.1-5.9-4.3-4.1 5.9-.8z"/></svg>';
+
+const ART = {
+  7:'<svg viewBox="0 0 190 84" fill="none" stroke="#1C6B5A" stroke-width="1.8" stroke-linejoin="round"><rect x="14" y="22" width="34" height="34" rx="4"/><path d="M14 30l12-8h34"/><path d="M95 20c-7 0-11 5-11 11 0 7 6 12 11 17 5-5 11-10 11-17 0-6-4-11-11-11z"/><path d="M140 56c-4-6 4-8 0-14-4-6 4-8 0-14" stroke-linecap="round"/><path d="M158 56c-4-6 4-8 0-14-4-6 4-8 0-14" stroke-linecap="round"/></svg>',
+  11:'<svg viewBox="0 0 190 84" fill="none" stroke="#1C6B5A" stroke-width="1.8" stroke-linejoin="round"><path d="M60 30a14 14 0 0127-5 11 11 0 0116 9c8 0 12 5 12 11H48c0-8 5-15 12-15z"/><path d="M62 60v10M80 58v12M98 60v10M116 58v12" stroke-linecap="round"/></svg>',
+  13:'<svg viewBox="0 0 190 100" fill="none" stroke="#1C6B5A" stroke-width="1.8" stroke-linejoin="round"><path d="M34 62h122" stroke-linecap="round"/><path d="M34 62c0 14 27 22 61 22s61-8 61-22" stroke-linecap="round"/><circle cx="150" cy="24" r="10"/><path d="M150 10v-4M162 18l3-3M164 32l3 3M138 18l-3-3" stroke-linecap="round"/><path d="M64 30a12 12 0 0123-4 9 9 0 0113 7c7 0 10 4 10 9H56c0-7 4-12 8-12z"/><path d="M76 48v10M88 48v12M100 48v10" stroke-linecap="round"/></svg>',
+  15:'<svg viewBox="0 0 190 96" fill="none" stroke="#1C6B5A" stroke-width="1.8" stroke-linejoin="round"><path d="M60 76c-16-18-14-42 8-50 22-8 44 4 50 22 6 18-8 34-28 34-14 0-24-2-30-6z"/><path d="M74 62c14-4 24-14 28-28" stroke-linecap="round"/><path d="M140 58V26M132 34l8-8 8 8M154 58V34M146 42l8-8 8 8" stroke-linecap="round"/></svg>',
+  18:'<svg viewBox="0 0 190 96" fill="none" stroke="#1C6B5A" stroke-width="1.8" stroke-linejoin="round"><path d="M56 74c-14-16-12-38 8-45 20-7 40 3 45 20 5 16-7 30-25 30-12 0-22-2-28-5z"/><path d="M70 60c12-3 21-12 25-24" stroke-linecap="round"/><circle cx="80" cy="66" r="2.6" fill="#1C6B5A"/><circle cx="94" cy="58" r="2.6" fill="#1C6B5A"/><circle cx="106" cy="48" r="2.6" fill="#1C6B5A"/><path d="M148 60V34M140 42l8-8 8 8" stroke-linecap="round"/></svg>',
+  20:'<svg viewBox="0 0 190 96" fill="none" stroke="#1C6B5A" stroke-width="1.8" stroke-linejoin="round"><path d="M30 66h130" stroke-linecap="round"/><path d="M40 76h110" stroke-linecap="round" opacity=".45"/><path d="M62 56V28M54 36l8-8 8 8M95 56V22M87 30l8-8 8 8M128 56V28M120 36l8-8 8 8" stroke-linecap="round"/></svg>',
+  23:'<svg viewBox="0 0 190 96" fill="none" stroke="#1C6B5A" stroke-width="1.8" stroke-linejoin="round"><path d="M40 70c-10-12-8-28 6-33 14-5 28 2 32 14 4 12-5 22-18 22-8 0-15-1-20-3z"/><path d="M108 70c-10-12-8-28 6-33 14-5 28 2 32 14 4 12-5 22-18 22-8 0-15-1-20-3z"/><path d="M56 84h8M124 84h8" stroke-linecap="round"/></svg>'
+};
+
 async function api(path, opts={}){
   const r = await fetch(SB+"/rest/v1/"+path, {...opts, headers:{...H, ...(opts.headers||{})}});
   if(!r.ok) throw new Error((await r.text()).slice(0,200));
@@ -91,6 +122,8 @@ async function api(path, opts={}){
 }
 function show(id){ ["stepWho","stepLesson","stepQuiz","stepDone"].forEach(s=>$(s).classList.toggle("hide", s!==id)); }
 function msg(id,t){ $(id).textContent=t||""; }
+function paintPoints(){ $("pts").innerHTML = STAR_ICON + "<span>النقاط " + points + "</span>"; }
+paintPoints();
 
 $("goWho").onclick = async () => {
   const name=$("name").value.trim(), phone=$("phone").value.replace(/\s|-/g,"");
@@ -109,48 +142,46 @@ async function loadLessons(){
   msg("whoMsg","");
   const rows = await api("lessons?active=eq.true&select=id,title,game&order=sort.asc");
   const list = (rows||[]).filter(l=>!HIDDEN.includes(l.id));
-  $("lessons").innerHTML = list.map(l=>'<div class="lesson" data-id="'+l.id+'" data-title="'+l.title+'"><b>'+l.title+'</b><span class="pill">ابدأ</span></div>').join("") || "<p class='note'>مفيش دروس متاحة دلوقتي.</p>";
+  $("lessons").innerHTML = list.map(l=>'<div class="lesson" data-id="'+l.id+'" data-title="'+l.title+'"><span>'+l.title+'</span><span class="pill">ابدأ</span></div>').join("") || "<p class='note' style='color:#cfe3dd'>مفيش دروس متاحة دلوقتي.</p>";
   $("lessons").querySelectorAll(".lesson").forEach(el=>el.onclick=()=>openLesson(el.dataset.id, el.dataset.title));
   show("stepLesson");
 }
 
 async function openLesson(id,title){
-  lesson={id,title}; idx=0; answers=[]; points=0;
+  lesson={id,title}; idx=0; answers=[]; points=0; paintPoints();
+  $("topTitle").textContent = title;
   questions = await api("questions_public?lesson_id=eq."+id+"&select=id,idx,text,choices&order=idx.asc");
-  renderPath(); renderQuestion(); show("stepQuiz");
-}
-
-function renderPath(){
-  const total=questions.length, step=Math.max(1, Math.round(total/8));
-  let dots="";
-  for(let i=0;i<8;i++){
-    const at=Math.min(total-1, i*step);
-    const cls = at<idx ? "dot on" : at===idx ? "dot now" : "dot";
-    dots += '<div class="'+cls+'"></div>';
-  }
-  $("path").innerHTML = dots;
+  renderQuestion(); show("stepQuiz");
 }
 
 function renderQuestion(){
   const q = questions[idx];
-  $("pts").textContent = "⭐ "+points+" نقطة";
-  $("tag").textContent = "🎯 جاوب صح وهتاخد 10 نقط";
+  paintPoints();
+  $("prog").style.width = Math.round((idx/Math.max(1,questions.length))*100) + "%";
+  $("art").innerHTML = ART[q.idx] || "";
   $("qtext").textContent = q.text;
   const letters=["أ","ب","ج","د","هـ"];
   $("tiles").innerHTML = q.choices.map((c,j)=>'<div class="tile" data-j="'+j+'"><span class="lt">'+(letters[j]||j+1)+'</span><span>'+c+'</span></div>').join("");
   $("tiles").querySelectorAll(".tile").forEach(t=>t.onclick=()=>pick(Number(t.dataset.j), t));
-  renderPath();
 }
 
 function pick(j, el){
   el.classList.add("sel");
   answers[idx]=j;
   $("tiles").querySelectorAll(".tile").forEach(t=>{ if(t!==el) t.style.opacity=".55"; });
-  const plus=$("plus"); plus.classList.add("show"); setTimeout(()=>plus.classList.remove("show"), 500);
   setTimeout(()=>{
     if(idx+1 < questions.length){ idx++; renderQuestion(); }
     else finish();
   }, 420);
+}
+
+function badgeSVG(kind){
+  const gold = '<path d="M48 64l-7 26 15-8 15 8-7-26" fill="#C09A3E"/><circle cx="48" cy="40" r="26" fill="#F4EAD0" stroke="#C09A3E" stroke-width="2"/><path d="M48 26l4.4 9.2 10 1.3-7.3 7 1.8 10-8.9-4.7-8.9 4.7 1.8-10-7.3-7 10-1.3z" fill="#C09A3E"/>';
+  const silver = '<path d="M48 64l-7 26 15-8 15 8-7-26" fill="#9AA7AE"/><circle cx="48" cy="40" r="26" fill="#EFF3F4" stroke="#9AA7AE" stroke-width="2"/><path d="M48 26l4.4 9.2 10 1.3-7.3 7 1.8 10-8.9-4.7-8.9 4.7 1.8-10-7.3-7 10-1.3z" fill="#9AA7AE"/>';
+  const green = '<circle cx="48" cy="44" r="24" fill="#E7F1EE" stroke="#1C6B5A" stroke-width="2"/><path d="M48 32l4.2 8.8 9.6 1.2-7 6.7 1.7 9.5-8.5-4.5-8.5 4.5 1.7-9.5-7-6.7 9.6-1.2z" fill="#1C6B5A"/>';
+  const sheet = '<rect x="28" y="20" width="40" height="52" rx="5" fill="#F2F6F4" stroke="#4F6B64" stroke-width="2"/><path d="M36 34h24M36 44h24M36 54h16" stroke="#4F6B64" stroke-width="2" stroke-linecap="round"/>';
+  const inner = kind==="gold"? gold : kind==="silver"? silver : kind==="green"? green : sheet;
+  return '<svg viewBox="0 0 96 96" fill="none">'+inner+'</svg>';
 }
 
 async function finish(){
@@ -159,18 +190,19 @@ async function finish(){
     const {score,total} = Array.isArray(res)? res[0]: res;
     await api("scores",{method:"POST",body:JSON.stringify([{student_id:student.id,lesson_id:lesson.id,score,total}]),headers:{Prefer:"return=minimal"}});
     points = score*10;
-    $("pts").textContent="⭐ "+points+" نقطة";
+    paintPoints();
+    $("prog").style.width = "100%";
     $("scoreNum").textContent = score+" / "+total;
     const pct = total? score/total : 0;
-    const prize = pct===1? {m:"🥇",t:"وسام ذهبي",d:"درجة كاملة — ممتاز!"}
-      : pct>=0.8? {m:"🥈",t:"وسام فضي",d:"شغل كويس جدًا."}
-      : pct>=0.6? {m:"⭐",t:"نجمة",d:"كويس، وتقدر توصل لأحسن."}
-      : {m:"📜",t:"شهادة محاولة",d:"جرّب الدرس تاني وتاخد وسام."};
-    $("medal").textContent = prize.m;
+    const prize = pct===1? {b:"gold",t:"وسام ذهبي",d:"درجة كاملة في الدرس."}
+      : pct>=0.8? {b:"silver",t:"وسام فضي",d:"مستوى متقدم، قريب من الدرجة الكاملة."}
+      : pct>=0.6? {b:"green",t:"نجمة الدرس",d:"مستوى جيد، ويقدر يتحسن أكتر."}
+      : {b:"sheet",t:"شهادة محاولة",d:"محاولة أولى مسجّلة، والإعادة بتحسّن النتيجة."};
+    $("medal").innerHTML = badgeSVG(prize.b);
     $("prizeName").textContent = prize.t;
     $("prizeDesc").textContent = prize.d;
     const filled = Math.round(pct*5);
-    $("starRow").innerHTML = [1,2,3,4,5].map(i=>'<span style="color:'+(i<=filled?"#f5b301":"#dbe5e1")+'">★</span>').join("");
+    $("starRow").innerHTML = [1,2,3,4,5].map(i=>'<span style="color:'+(i<=filled?"#C09A3E":"#DDE7E2")+'">'+STAR_ICON.replace('fill="none"','fill="currentColor"')+'</span>').join("");
     show("stepDone");
   }catch(e){ alert("مقدرناش نسجّل النتيجة، جرّب تاني."); }
 }
