@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مدارس الأحد — مسار النجوم</title>
+<link rel="stylesheet" href="style.css">
+<style>
+:root{--deep:#0b6e5b;--deep2:#05332f;--lime:#b6f36b;--ink2:#0d2b26}
+body{background:linear-gradient(160deg,#0b6e5b 0%,#084b46 55%,#05332f 100%);min-height:100vh;margin:0;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;color:#fff}
+.wrap{max-width:430px;margin:0 auto;padding:16px 14px 24px}
+.hd{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800}
+.pts{background:var(--lime);color:#123d1a;border-radius:999px;padding:6px 12px;font-weight:900}
+.path{display:flex;align-items:center;justify-content:space-between;margin:16px 2px 8px}
+.dot{width:13px;height:13px;border-radius:50%;background:rgba(255,255,255,.22);transition:.25s}
+.dot.on{background:var(--lime);box-shadow:0 0 0 4px rgba(182,243,107,.16)}
+.dot.now{width:21px;height:21px;background:#fff;box-shadow:0 0 0 5px rgba(255,255,255,.14)}
+.card{background:rgba(255,255,255,.98);color:var(--ink2);border-radius:26px;padding:18px 16px;box-shadow:0 16px 34px rgba(0,0,0,.3)}
+.tag{display:inline-flex;align-items:center;gap:6px;background:#e6fbe3;color:#1c6b2c;border-radius:999px;padding:5px 10px;font-size:12px;font-weight:900}
+.q{font-size:19px;font-weight:800;line-height:1.7;margin:12px 0 14px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:#f3fbf6;border:2px solid #d8f0df;border-radius:20px;padding:14px 10px;text-align:center;font-size:14px;font-weight:800;cursor:pointer;transition:.15s;min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.tile .lt{width:30px;height:30px;border-radius:50%;background:#dff3e6;color:#14603a;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px}
+.tile.sel{background:var(--deep);border-color:var(--deep);color:#fff}
+.tile.sel .lt{background:rgba(255,255,255,.2);color:#fff}
+.go{width:100%;margin-top:14px;height:56px;border:0;border-radius:20px;background:var(--lime);color:#123d1a;font-weight:900;font-size:18px;cursor:pointer}
+.plus{position:fixed;left:22px;bottom:96px;background:var(--lime);color:#123d1a;border-radius:999px;padding:8px 14px;font-weight:900;font-size:14px;opacity:0;transform:translateY(8px);transition:.25s}
+.plus.show{opacity:1;transform:translateY(0)}
+.medal{font-size:54px;text-align:center;margin:6px 0}
+.big{font-size:34px;font-weight:900;text-align:center;color:var(--deep)}
+.stars{display:flex;justify-content:center;gap:6px;font-size:22px;margin:10px 0}
+input{width:100%;padding:12px;border-radius:14px;border:1px solid #d8f0df;font:inherit;margin-top:8px}
+.lesson{background:#fff;color:var(--ink2);border-radius:20px;padding:14px;margin-top:10px;display:flex;justify-content:space-between;align-items:center;font-weight:800;cursor:pointer}
+.pill{background:var(--lime);color:#123d1a;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:900}
+.hide{display:none!important}
+.note{color:#9fd8c6;font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd"><div>مسار النجوم · الغلاف المائي</div><div class="pts" id="pts">⭐ 0 نقطة</div></div>
+
+  <div id="stepWho">
+    <div class="card" style="margin-top:14px">
+      <b style="font-size:18px">ابدأ باسمك</b>
+      <p class="note" style="color:#7d9b92">الاسم ورقم الموبايل بس.</p>
+      <input id="name" placeholder="الاسم بالكامل">
+      <input id="phone" inputmode="numeric" placeholder="رقم الموبايل">
+      <button class="go" id="goWho">التالي</button>
+      <p class="note" id="whoMsg" style="color:#b4322f"></p>
+    </div>
+  </div>
+
+  <div id="stepLesson" class="hide">
+    <div id="lessons" style="margin-top:12px"></div>
+  </div>
+
+  <div id="stepQuiz" class="hide">
+    <div class="path" id="path"></div>
+    <div class="card">
+      <span class="tag" id="tag">🎯 جاوب صح وهتاخد 10 نقط</span>
+      <div class="q" id="qtext"></div>
+      <div class="tiles" id="tiles"></div>
+    </div>
+  </div>
+
+  <div id="stepDone" class="hide">
+    <div class="card" style="margin-top:14px">
+      <div class="medal" id="medal">🥇</div>
+      <div class="big" id="scoreNum">0 / 0</div>
+      <div class="stars" id="starRow"></div>
+      <p style="text-align:center;font-weight:800" id="prizeName"></p>
+      <p class="note" style="text-align:center;color:#7d9b92" id="prizeDesc"></p>
+      <button class="go" id="again">الدرس تاني</button>
+      <button class="go" id="toLessons" style="background:#0b6e5b;color:#fff;margin-top:8px">رجوع للدروس</button>
+    </div>
+  </div>
+</div>
+<div class="plus" id="plus">+10</div>
+<script src="config.js"></script>
+<script>
+const {url:SB, key:KEY} = window.SS_CONFIG;
+const H = {apikey:KEY, Authorization:"Bearer "+KEY, "Content-Type":"application/json"};
+const $ = id => document.getElementById(id);
+const HIDDEN = ["11111111-1111-1111-1111-111111111111","22222222-2222-2222-2222-222222222222"];
+let student=null, lesson=null, questions=[], answers=[], idx=0, points=0;
+async function api(path, opts={}){
+  const r = await fetch(SB+"/rest/v1/"+path, {...opts, headers:{...H, ...(opts.headers||{})}});
+  if(!r.ok) throw new Error((await r.text()).slice(0,200));
+  const t = await r.text(); return t? JSON.parse(t): null;
+}
+function show(id){ ["stepWho","stepLesson","stepQuiz","stepDone"].forEach(s=>$(s).classList.toggle("hide", s!==id)); }
+function msg(id,t){ $(id).textContent=t||""; }
+
+$("goWho").onclick = async () => {
+  const name=$("name").value.trim(), phone=$("phone").value.replace(/\s|-/g,"");
+  if(name.length<3) return msg("whoMsg","اكتب اسمك بالكامل.");
+  if(!/^01\d{9}$/.test(phone)) return msg("whoMsg","رقم الموبايل لازم يكون 11 رقم ويبدأ بـ 01.");
+  msg("whoMsg","لحظة…");
+  try{
+    const found = await api("students?phone=eq."+encodeURIComponent(phone)+"&select=id,name");
+    if(found && found.length){ student=found[0]; }
+    else { const ins=await api("students",{method:"POST",body:JSON.stringify([{name,phone}]),headers:{Prefer:"return=representation"}}); student=ins[0]; }
+    await loadLessons();
+  }catch(e){ msg("whoMsg","حصلت مشكلة في الاتصال، جرّب تاني."); }
+};
+
+async function loadLessons(){
+  msg("whoMsg","");
+  const rows = await api("lessons?active=eq.true&select=id,title,game&order=sort.asc");
+  const list = (rows||[]).filter(l=>!HIDDEN.includes(l.id));
+  $("lessons").innerHTML = list.map(l=>'<div class="lesson" data-id="'+l.id+'" data-title="'+l.title+'"><b>'+l.title+'</b><span class="pill">ابدأ</span></div>').join("") || "<p class='note'>مفيش دروس متاحة دلوقتي.</p>";
+  $("lessons").querySelectorAll(".lesson").forEach(el=>el.onclick=()=>openLesson(el.dataset.id, el.dataset.title));
+  show("stepLesson");
+}
+
+async function openLesson(id,title){
+  lesson={id,title}; idx=0; answers=[]; points=0;
+  questions = await api("questions_public?lesson_id=eq."+id+"&select=id,idx,text,choices&order=idx.asc");
+  renderPath(); renderQuestion(); show("stepQuiz");
+}
+
+function renderPath(){
+  const total=questions.length, step=Math.max(1, Math.round(total/8));
+  let dots="";
+  for(let i=0;i<8;i++){
+    const at=Math.min(total-1, i*step);
+    const cls = at<idx ? "dot on" : at===idx ? "dot now" : "dot";
+    dots += '<div class="'+cls+'"></div>';
+  }
+  $("path").innerHTML = dots;
+}
+
+function renderQuestion(){
+  const q = questions[idx];
+  $("pts").textContent = "⭐ "+points+" نقطة";
+  $("tag").textContent = "🎯 جاوب صح وهتاخد 10 نقط";
+  $("qtext").textContent = q.text;
+  const letters=["أ","ب","ج","د","هـ"];
+  $("tiles").innerHTML = q.choices.map((c,j)=>'<div class="tile" data-j="'+j+'"><span class="lt">'+(letters[j]||j+1)+'</span><span>'+c+'</span></div>').join("");
+  $("tiles").querySelectorAll(".tile").forEach(t=>t.onclick=()=>pick(Number(t.dataset.j), t));
+  renderPath();
+}
+
+function pick(j, el){
+  el.classList.add("sel");
+  answers[idx]=j;
+  $("tiles").querySelectorAll(".tile").forEach(t=>{ if(t!==el) t.style.opacity=".55"; });
+  const plus=$("plus"); plus.classList.add("show"); setTimeout(()=>plus.classList.remove("show"), 500);
+  setTimeout(()=>{
+    if(idx+1 < questions.length){ idx++; renderQuestion(); }
+    else finish();
+  }, 420);
+}
+
+async function finish(){
+  try{
+    const res = await api("rpc/score_lesson",{method:"POST",body:JSON.stringify({p_lesson:lesson.id, p_answers:answers})});
+    const {score,total} = Array.isArray(res)? res[0]: res;
+    await api("scores",{method:"POST",body:JSON.stringify([{student_id:student.id,lesson_id:lesson.id,score,total}]),headers:{Prefer:"return=minimal"}});
+    points = score*10;
+    $("pts").textContent="⭐ "+points+" نقطة";
+    $("scoreNum").textContent = score+" / "+total;
+    const pct = total? score/total : 0;
+    const prize = pct===1? {m:"🥇",t:"وسام ذهبي",d:"درجة كاملة — ممتاز!"}
+      : pct>=0.8? {m:"🥈",t:"وسام فضي",d:"شغل كويس جدًا."}
+      : pct>=0.6? {m:"⭐",t:"نجمة",d:"كويس، وتقدر توصل لأحسن."}
+      : {m:"📜",t:"شهادة محاولة",d:"جرّب الدرس تاني وتاخد وسام."};
+    $("medal").textContent = prize.m;
+    $("prizeName").textContent = prize.t;
+    $("prizeDesc").textContent = prize.d;
+    const filled = Math.round(pct*5);
+    $("starRow").innerHTML = [1,2,3,4,5].map(i=>'<span style="opacity:'+(i<=filled?1:.25)+'">★</span>').join("");
+    show("stepDone");
+  }catch(e){ alert("مقدرناش نسجّل النتيجة، جرّب تاني."); }
+}
+
+$("again").onclick = ()=>{ if(lesson) openLesson(lesson.id, lesson.title); };
+$("toLessons").onclick = ()=> loadLessons();
+$("phone").addEventListener("keydown", e=>{ if(e.key==="Enter") $("goWho").click(); });
+</script>
+</body>
+</html>
