@@ -27,6 +27,7 @@ button:disabled{opacity:.55}
 .fcard.open{background:var(--accent-soft);border-color:var(--accent);color:#6B5217}
 .fcard.done{background:var(--surface-2);color:var(--line);cursor:default}
 .fcard svg{width:26px;height:26px}
+.fcard .back{font-size:18px;font-weight:700;color:#8FA8A1}
 .orditem{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;margin-bottom:8px;background:var(--surface);color:var(--ink);cursor:pointer;font-weight:600;font-size:14px}
 .orditem span.n{width:22px;height:22px;border-radius:6px;background:var(--surface-2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--brand)}
 </style>
@@ -137,7 +138,7 @@ window.SS_GAMES = {
       let open = [], donePairs = 0, lock = false;
       el.innerHTML = '<div class="cards" id="mcards"></div><p class="note center" id="mmsg">لاقي ٤ أزواج.</p>';
       const render = () => {
-        el.querySelector("#mcards").innerHTML = deck.map((c, i) => `<div class="fcard ${c === "" ? "done" : ""}" data-i="${i}">${c === "" ? G_ICONS.star : (open.includes(i) ? c : "")}</div>`).join("");
+        el.querySelector("#mcards").innerHTML = deck.map((c, i) => `<div class="fcard ${c === "" ? "done" : ""}" data-i="${i}">${c === "" ? G_ICONS.star : (open.includes(i) ? c : "<span class=\"back\">؟</span>")}</div>`).join("");
         el.querySelectorAll(".fcard").forEach(x => x.onclick = () => flip(Number(x.dataset.i)));
       };
       const flip = (i) => {
@@ -189,7 +190,6 @@ window.SS_GAMES = {
     }
   }
 };
-
 </script>
 <script>
 const host = document.getElementById("games");
