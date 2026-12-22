@@ -110,10 +110,10 @@ const G_DIAGRAM = {
   "33333333-3333-3333-3333-333333333333": {
     terms: ["التبخر", "التكثف", "الهطول", "الجريان"],
     slots: [
-      { x: 46, y: 78, a: "التبخر" },
-      { x: 96, y: 30, a: "التكثف" },
-      { x: 96, y: 62, a: "الهطول" },
-      { x: 150, y: 78, a: "الجريان" }
+      { x: 4, y: 54, lx: 36, ly: 84, a: "التبخر" },
+      { x: 142, y: 12, lx: 108, ly: 34, a: "التكثف" },
+      { x: 142, y: 58, lx: 98, ly: 58, a: "الهطول" },
+      { x: 116, y: 122, lx: 152, ly: 100, a: "الجريان" }
     ]
   }
 };
@@ -296,21 +296,25 @@ window.SS_GAMES = {
       const data = G_DIAGRAM[ctx && ctx.lesson && ctx.lesson.id];
       if (!data) { el.innerHTML = '<p class="note center">الرسمة دي لسه مش جاهزة للدرس ده.</p>'; return; }
       const terms = G_SHUFFLE(data.terms.slice()).map(n => ({ name: n, done: false }));
-      const slots = data.slots.map(s => ({ x: s.x, y: s.y, a: s.a, done: false }));
+      const slots = data.slots.map(s => ({ x: s.x, y: s.y, lx: s.lx, ly: s.ly, a: s.a, done: false }));
       let picked = null, solved = 0;
-      const slotSvg = (s, i) => `<g class="dslot" data-i="${i}" transform="translate(${s.x} ${s.y})">
-          <circle r="21" fill="#fff" stroke="${G_LINE}" stroke-width="2"/>
-          <text class="dtext" y="5" text-anchor="middle" font-size="11" font-weight="700" fill="${G_BRAND}">${s.done ? s.a : ""}</text>
+      const slotSvg = (s, i) => `<g class="dslot" data-i="${i}">
+          <line x1="${s.x + 25}" y1="${s.y + 10}" x2="${s.lx}" y2="${s.ly}" stroke="${G_LINE}" stroke-width="1.2" stroke-dasharray="3 3"/>
+          <circle cx="${s.lx}" cy="${s.ly}" r="2.5" fill="${G_LINE}"/>
+          <rect x="${s.x}" y="${s.y}" width="50" height="20" rx="6" fill="${s.done ? "#EAF3F0" : "#fff"}" stroke="${s.done ? "#C9DED7" : G_LINE}" stroke-width="1.5"/>
+          <text x="${s.x + 25}" y="${s.y + 14}" text-anchor="middle" font-size="10" font-weight="700" fill="${s.done ? G_BRAND : "#B7C7C2"}">${s.done ? s.a : "؟"}</text>
         </g>`;
-      el.innerHTML = `<svg class="dart" viewBox="0 0 196 110" role="img" aria-label="دورة الماء">
-          <path d="M8 74h180" stroke="${G_LINE}" stroke-width="2"/>
-          <path d="M20 74c0 14 36 22 78 22s78-8 78-22" fill="none" stroke="${G_BRAND}" stroke-width="2"/>
-          <circle cx="168" cy="22" r="10" fill="none" stroke="${G_ACCENT}" stroke-width="2"/>
-          <path d="M168 6v-3M182 14l3-3M184 30l3 3M152 14l-3-3" stroke="${G_ACCENT}" stroke-width="2" stroke-linecap="round"/>
-          <path d="M60 30a12 12 0 0123-4 9 9 0 0113 7c7 0 10 4 10 9H52c0-7 4-12 8-12z" fill="none" stroke="${G_BRAND}" stroke-width="2"/>
-          <path d="M72 52v8M86 52v10M100 52v8" stroke="${G_BRAND}" stroke-width="2" stroke-linecap="round"/>
-          <path d="M126 82c-6-6-6-12 0-18" stroke="${G_BRAND}" stroke-width="2" fill="none"/>
-          <path d="M126 82l-4-6M126 82l6-4" stroke="${G_BRAND}" stroke-width="2" fill="none" stroke-linecap="round"/>
+      el.innerHTML = `<svg class="dart" viewBox="0 0 200 150" role="img" aria-label="دورة الماء">
+          <path d="M12 108h176" stroke="${G_BRAND}" stroke-width="2"/>
+          <path d="M22 116c8 5 16 5 24 0s16-5 24 0 16 5 24 0 16-5 24 0 16 5 24 0 16-5 24 0" fill="none" stroke="${G_LINE}" stroke-width="2"/>
+          <circle cx="172" cy="26" r="9" fill="none" stroke="${G_ACCENT}" stroke-width="2"/>
+          <path d="M172 11v-4M186 18l3-3M188 34l3 3M156 18l-3-3" stroke="${G_ACCENT}" stroke-width="2" stroke-linecap="round"/>
+          <path d="M56 44a11 11 0 0121-4 8 8 0 0112 6c6 0 9 4 9 8H48c0-6 4-10 8-10z" fill="none" stroke="${G_BRAND}" stroke-width="2"/>
+          <path d="M66 56v8M80 56v10M94 56v8" stroke="${G_BRAND}" stroke-width="2" stroke-linecap="round"/>
+          <path d="M34 100V84M28 90l6-6 6 6" stroke="${G_BRAND}" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <path d="M48 100V88M42 94l6-6 6 6" stroke="${G_BRAND}" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <path d="M150 96c14-2 22-2 30 6" stroke="${G_BRAND}" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <path d="M180 102l-2-6M180 102l-7-1" stroke="${G_BRAND}" stroke-width="2" fill="none" stroke-linecap="round"/>
           <g id="dslots"></g>
         </svg>
         <div class="dterms" id="dterms"></div>
@@ -334,8 +338,9 @@ window.SS_GAMES = {
             el.querySelector("#dMsg").textContent = solved === slots.length ? "كلهم صح." : "صح، كمّل.";
             if (solved === slots.length) done && done();
           } else {
-            g.querySelector("circle").setAttribute("stroke", G_BAD);
-            setTimeout(() => g.querySelector("circle").setAttribute("stroke", G_LINE), 600);
+            const r = g.querySelector("rect");
+            r.setAttribute("stroke", G_BAD);
+            setTimeout(() => r.setAttribute("stroke", G_LINE), 600);
             el.querySelector("#dMsg").textContent = "مش المكان الصح.";
           }
         });
@@ -479,7 +484,6 @@ window.SS_GAMES = {
     }
   }
 };
-
 </script>
 <script>
 const ORDER = ["match","diagram","process","sprint","ladder","wheel","memory","order"];
