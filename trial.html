@@ -543,10 +543,27 @@ function finishLesson() {
   postScore(RIGHT, total);
 }
 
-async function postScore(score, total) {
-  if (!S.studentId) return;
+async function ensureStudent() {
+  if (S.studentId || !S.name || !S.phone) return S.studentId || null;
   try {
-    await REST("scores", { method: "POST", body: JSON.stringify([{ student_id: S.studentId, lesson_id: CUR.id, score, total }]), headers: { Prefer: "return=minimal" } });
+    const r = await REST("students?phone=eq." + encodeURIComponent(S.phone) + "&select=id");
+    const found = await r.json();
+    if (found && found.length) S.studentId = found[0].id;
+    else {
+      const ins = await REST("students", { method: "POST", body: JSON.stringify([{ name: S.name, phone: S.phone }]), headers: { Prefer: "return=representation" } });
+      const j = await ins.json();
+      if (j && j[0]) S.studentId = j[0].id;
+    }
+    save();
+  } catch (e) { /* لو الشبكة وقعت، بنكمل محلي */ }
+  return S.studentId || null;
+}
+
+async function postScore(score, total) {
+  const sid = await ensureStudent();
+  if (!sid) return;
+  try {
+    await REST("scores", { method: "POST", body: JSON.stringify([{ student_id: sid, lesson_id: CUR.id, score, total }]), headers: { Prefer: "return=minimal" } });
   } catch (e) { /* السجل مش متاح لكل الدروس */ }
 }
 
