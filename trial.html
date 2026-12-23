@@ -317,7 +317,7 @@ function paintHome() {
     const st = S.stars[l.id] || 0;
     const best = S.best[l.id];
     return `<div class="lesson ${unlocked ? "" : "locked"}" data-i="${i}">
-      <div class="meta"><b>${esc(l.title)}</b><small>${best != null ? "أحسن نتيجة " + best + " / 20" : (unlocked ? "لسه ما اتعملش" : "يفتح بعد الدرس اللي قبله")}</small></div>
+      <div class="meta"><b>${esc(l.title)}</b><small>${best != null ? "أحسن نتيجة " + best + " / " + ((S.bt && S.bt[l.id]) || 20) : (unlocked ? "لسه ما اتعملش" : "يفتح بعد الدرس اللي قبله")}</small></div>
       <div style="display:flex;align-items:center;gap:8px">
         <span class="stars" style="color:${unlocked ? "var(--accent)" : "var(--ink-2)"}">${[1,2,3].map(n => n <= st ? STAR : STAR_OUT).join("")}</span>
         ${unlocked ? '<span class="pill">ابدأ</span>' : LOCK}
@@ -523,6 +523,8 @@ function finishLesson() {
   const total = RUN.length;
   const pct = RIGHT / total;
   const stars = pct >= 0.9 ? 3 : pct >= 0.7 ? 2 : pct >= 0.5 ? 1 : 0;
+  if (!S.bt) S.bt = {};
+  if (RIGHT >= (S.best[CUR.id] || 0)) S.bt[CUR.id] = total;
   S.best[CUR.id] = Math.max(S.best[CUR.id] || 0, RIGHT);
   S.stars[CUR.id] = Math.max(S.stars[CUR.id] || 0, stars);
   if (pct >= 0.5) S.done[CUR.id] = true;
