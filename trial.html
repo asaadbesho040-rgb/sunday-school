@@ -216,6 +216,7 @@ canvas{width:100%;border-radius:12px;border:1px solid var(--line)}
   </section>
 </div>
 
+<script src="config.js"></script>
 <script>
 /* ================= إعدادات ================= */
 const CFG = window.SS_CONFIG || {};
@@ -624,6 +625,7 @@ async function gameMemory() {
   };
   const flip = i => {
     if (deck[i].done || open.includes(i)) return;
+    if (open.length >= 2) return;
     open.push(i); paint();
     if (open.length === 2) {
       const [a, b] = open;
