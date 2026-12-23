@@ -669,6 +669,7 @@ async function gameMillion() {
     q.choices.forEach((c, j) => {
       const d = document.createElement("div");
       d.className = "choice"; d.textContent = c;
+      $("gopts").appendChild(d);
       d.onclick = () => {
         [...$("gopts").children].forEach((x, k) => { if (k === q.correct) x.classList.add("ok"); else if (k === j) x.classList.add("no"); x.onclick = null; });
         if (j === q.correct) { banked += (pos + 1) * 10; pos++; setTimeout(paint, 900); }
@@ -712,6 +713,7 @@ async function gameClass() {
     q.choices.forEach((c, j) => {
       const d = document.createElement("div");
       d.className = "choice"; d.textContent = c;
+      $("gopts").appendChild(d);
       d.onclick = () => {
         [...$("gopts").children].forEach((x, k) => { if (k === q.correct) x.classList.add("ok"); else if (k === j) x.classList.add("no"); x.onclick = null; });
         if (j === q.correct) { if (team === 0) a++; else b++; }
