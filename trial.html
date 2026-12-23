@@ -661,24 +661,24 @@ async function gameMillion() {
     }
     const q = qs[pos];
     area.innerHTML = `<div class="row"><span class="mini">سؤال ${pos + 1} من ${qs.length}</span><span class="mini">محفوظ: ${banked}</span></div>
-      <div class="q">${esc(q.text)}</div><div id="opts"></div>
+      <div class="q">${esc(q.text)}</div><div id="gopts"></div>
       <div class="btnrow">
         <button class="alt small" id="fiftyBtn" ${fifty ? "" : "disabled"}>٥٠:٥٠</button>
         <button class="alt small" id="stopBtn" ${stop && pos > 0 ? "" : "disabled"}>وقفة — اسحب ${banked}</button>
-      </div><div id="fb"></div>`;
+      </div><div id="gfb"></div>`;
     q.choices.forEach((c, j) => {
       const d = document.createElement("div");
       d.className = "choice"; d.textContent = c;
       d.onclick = () => {
-        [...$("opts").children].forEach((x, k) => { if (k === q.correct) x.classList.add("ok"); else if (k === j) x.classList.add("no"); x.onclick = null; });
+        [...$("gopts").children].forEach((x, k) => { if (k === q.correct) x.classList.add("ok"); else if (k === j) x.classList.add("no"); x.onclick = null; });
         if (j === q.correct) { banked += (pos + 1) * 10; pos++; setTimeout(paint, 900); }
-        else { $("fb").innerHTML = `<div class="fb">غلط. الإجابة الصح: <b>${esc(q.choices[q.correct])}</b></div>`; setTimeout(() => { area.innerHTML = `<div class="score">${banked}</div><p class="note" style="text-align:center">وقفت هنا. نقاطك المحفوظة.</p>`; }, 1500); }
+        else { $("gfb").innerHTML = `<div class="fb">غلط. الإجابة الصح: <b>${esc(q.choices[q.correct])}</b></div>`; setTimeout(() => { area.innerHTML = `<div class="score">${banked}</div><p class="note" style="text-align:center">وقفت هنا. نقاطك المحفوظة.</p>`; }, 1500); }
       };
     });
     $("fiftyBtn").onclick = () => {
       if (!fifty) return;
       fifty = false;
-      const wrongs = [...$("opts").children].map((el, k) => ({ el, k })).filter(x => x.k !== q.correct).sort(() => Math.random() - 0.5).slice(0, 2);
+      const wrongs = [...$("gopts").children].map((el, k) => ({ el, k })).filter(x => x.k !== q.correct).sort(() => Math.random() - 0.5).slice(0, 2);
       wrongs.forEach(w => { w.el.style.opacity = ".3"; w.el.onclick = null; });
       $("fiftyBtn").disabled = true;
     };
@@ -708,14 +708,14 @@ async function gameClass() {
     area.innerHTML = `<div class="row"><span class="mini">الفريق الأول: ${a}</span><span class="mini">الفريق التاني: ${b}</span></div>
       <div class="q" style="text-align:center">${esc(q.text)}</div>
       <div class="note" style="text-align:center">دور الفريق ${team === 0 ? "الأول" : "التاني"}</div>
-      <div id="opts" style="margin-top:8px"></div><div id="fb"></div>`;
+      <div id="gopts" style="margin-top:8px"></div><div id="gfb"></div>`;
     q.choices.forEach((c, j) => {
       const d = document.createElement("div");
       d.className = "choice"; d.textContent = c;
       d.onclick = () => {
-        [...$("opts").children].forEach((x, k) => { if (k === q.correct) x.classList.add("ok"); else if (k === j) x.classList.add("no"); x.onclick = null; });
+        [...$("gopts").children].forEach((x, k) => { if (k === q.correct) x.classList.add("ok"); else if (k === j) x.classList.add("no"); x.onclick = null; });
         if (j === q.correct) { if (team === 0) a++; else b++; }
-        $("fb").innerHTML = `<div class="fb">الإجابة الصح: <b>${esc(q.choices[q.correct])}</b></div>`;
+        $("gfb").innerHTML = `<div class="fb">الإجابة الصح: <b>${esc(q.choices[q.correct])}</b></div>`;
         setTimeout(() => { pos++; team = 1 - team; paint(); }, 1200);
       };
     });
