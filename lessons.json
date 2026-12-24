@@ -61,5 +61,19 @@
   "sort": 8,
   "game": "wheel",
   "file": "lesson-9.json"
+ },
+ {
+  "id": "3f19a742-35de-4b54-b12d-fffec2daa910",
+  "title": "التوازن البيئي ودور الإنسان في استدامة الحياة المائية",
+  "sort": 9,
+  "game": "wheel",
+  "file": "lesson-10.json"
+ },
+ {
+  "id": "76792e28-f038-4129-b1d1-5f9b556a2252",
+  "title": "مكونات وطبقات الغلاف الجوي",
+  "sort": 10,
+  "game": "wheel",
+  "file": "lesson-11.json"
  }
 ]
