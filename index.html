@@ -284,6 +284,20 @@ function buildRun(lesson) {
     if (rest.length) items.push({ type: "mcq", q: rest[0] });
     else items.push({ type: "match", pairs });
   }
+  // نضمن إن كل أسئلة الدرس ظاهرة: نكمّل بالأسئلة اللي ما اتستخدمتش قبل التوصيل والترتيب
+  const target = Math.min(20, qs.length);
+  const used = new Set([...mcq, ...tfSrc, ...fillSrc].map(q => q.idx));
+  const extras = [];
+  for (const q of qs) {
+    if (items.length + extras.length >= target) break;
+    if (used.has(q.idx)) continue;
+    used.add(q.idx);
+    extras.push({ type: "mcq", q });
+  }
+  if (extras.length) {
+    const at = Math.max(0, items.length - 2);
+    items.splice(at, 0, ...extras);
+  }
   return items.slice(0, 20);
 }
 
