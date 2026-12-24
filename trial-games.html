@@ -883,14 +883,26 @@ async function gameSecret() {
 
   const clean = (t) => String(t || "").replace(/[\u064B-\u065F\u0670]/g, "").replace(/[^\u0621-\u064A\s]/g, " ").trim();
   const pickWord = (data) => {
-    const cands = data.questions
-      .map(q => clean(q.choices[q.correct]))
-      .filter(w => w && w.indexOf(" ") < 0 && w.length >= 4 && w.length <= 9);
-    if (!cands.length) return clean(data.questions[0].choices[data.questions[0].correct]).split(" ")[0];
-    return cands.sort((a, b) => b.length - a.length)[0];
+    const answers = data.questions.map(q => clean(q.choices[q.correct]));
+    const corpus = (data.questions.map(q => clean(q.text)).join(" ") + " " + answers.join(" ")).split(/\s+/);
+    const cands = new Set();
+    answers.forEach(a => { if (a && a.indexOf(" ") < 0 && a.length >= 4 && a.length <= 9) cands.add(a); });
+    answers.forEach(a => String(a).split(/\s+/).forEach(t => { if (t.length >= 4 && t.length <= 9) cands.add(t); }));
+    let arr = [...cands].map(w => ({ w: w, n: corpus.filter(x => x === w).length, len: w.length }));
+    const strong = arr.filter(x => x.n >= 2);
+    arr = strong.length ? strong : arr;
+    arr.sort((a, b) => b.len - a.len || b.n - a.n);
+    return arr.length ? arr[0].w : "";
   };
 
   const draw = () => {
+    if (!word) {
+      area.innerHTML = lessonSelect("gLesson", li) +
+        `<p class="note" style="text-align:center">مفيش كلمة مناسبة في الدرس ده — جرّب درس تاني.</p>`;
+      const sel0 = $("gLesson");
+      if (sel0) sel0.onchange = () => { li = Number(sel0.value); start(li); };
+      return;
+    }
     const letters = word.split("").map((ch, i) => `<span class="${i < shown ? "on" : ""}">${i < shown ? esc(ch) : ""}</span>`).join("");
     if (shown >= word.length) {
       area.innerHTML = lessonSelect("gLesson", li) +
