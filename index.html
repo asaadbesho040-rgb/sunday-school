@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>مسار النجوم — مدارس الأحد</title>
+<link rel="icon" type="image/png" sizes="48x48" href="icon-48.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<title>in G — مدارس الأحد</title>
 <style>
 :root{
   --bg-1:#0C3A33;--bg-2:#072723;--surface:#FFFFFF;--surface-2:#F2F6F4;
@@ -23,6 +26,9 @@ body{margin:0;min-height:100vh;color:#fff;font-family:system-ui,"Segoe UI",Tahom
 .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
 .hd b{font-size:14px}
 .hd span{display:block;font-size:11px;opacity:.7}
+.brand{display:flex;align-items:center;gap:9px;min-width:0}
+.brand img{width:40px;height:40px;border-radius:11px;display:block;flex:0 0 auto;
+ box-shadow:0 2px 8px rgba(0,0,0,.28)}
 .tools{display:flex;gap:6px}
 .tbtn{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);color:#fff;border-radius:8px;
   padding:6px 9px;font-size:12px;font-weight:700;cursor:pointer}
@@ -106,7 +112,7 @@ canvas{width:100%;border-radius:12px;border:1px solid var(--line)}
 <body>
 <div class="wrap">
   <div class="hd">
-    <div><b>مسار النجوم</b><span>مدارس الأحد — أسئلة الدرس ودرجاتك</span></div>
+    <div class="brand"><img src="icon-192.png" alt="in G" width="40" height="40"><div><b>in G</b><span>مدارس الأحد — أسئلة الدرس ودرجاتك</span></div></div>
     <div class="tools">
       <button class="tbtn" id="fsBtn">أ+</button>
       <button class="tbtn" id="dkBtn">ليلي</button>
@@ -606,7 +612,7 @@ function drawCard(stars, total) {
   grad.addColorStop(0, "#0C3A33"); grad.addColorStop(1, "#072723");
   g.fillStyle = grad; g.fillRect(0, 0, W, H);
   g.fillStyle = "#FFFFFF"; g.font = "700 40px system-ui,Tahoma"; g.textAlign = "right";
-  g.fillText("مسار النجوم", W - 50, 80);
+  g.fillText("in G", W - 50, 80);
   g.font = "400 24px system-ui,Tahoma"; g.fillStyle = "#A9CFC5";
   g.fillText("مدارس الأحد", W - 50, 120);
   g.fillStyle = "#FFFFFF"; g.font = "700 44px system-ui,Tahoma";
