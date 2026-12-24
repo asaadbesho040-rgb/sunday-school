@@ -75,5 +75,12 @@
   "sort": 10,
   "game": "wheel",
   "file": "lesson-11.json"
+ },
+ {
+  "id": "b8918068-f450-4927-a495-4040183767cc",
+  "title": "التفاعلات الكيميائية في الغلاف الجوي",
+  "sort": 11,
+  "game": "wheel",
+  "file": "lesson-12.json"
  }
 ]
