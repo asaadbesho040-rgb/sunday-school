@@ -26,5 +26,12 @@
   "sort": 3,
   "game": "sprint",
   "file": "lesson-4.json"
+ },
+ {
+  "id": "533d7396-ff8e-48d7-a8d2-a43a9baad230",
+  "title": "الأهمية البيولوجية للماء",
+  "sort": 4,
+  "game": "wheel",
+  "file": "lesson-5.json"
  }
 ]
