@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مدارس الأحد — مسار النجوم</title>
+<link rel="stylesheet" href="style.css?v=13">
+<style>
+:root{--bg-1:#0C3A33;--bg-2:#072723;--surface:#FFFFFF;--surface-2:#F2F6F4;--ink:#12332C;--ink-2:#4F6B64;--brand:#1C6B5A;--brand-strong:#14503F;--accent:#C09A3E;--accent-soft:#F4EAD0;--accent-ink:#6B5217;--line:#DDE7E2;--bad:#A6402F}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:#fff;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;background:linear-gradient(170deg,var(--bg-1) 0%,var(--bg-2) 100%)}
+.wrap{max-width:430px;margin:0 auto;padding:16px 14px 30px}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.hd b{font-size:14px;font-weight:800;letter-spacing:.2px}
+.hd span{display:block;font-size:11px;opacity:.7;font-weight:400;margin-top:2px}
+.hd a{color:#A9CFC5;font-size:12px;text-decoration:none;border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:6px 10px}
+.card{background:var(--surface);color:var(--ink);border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 14px 30px rgba(4,24,21,.32)}
+h2{font-size:17px;margin:0 0 8px;font-weight:800;color:var(--ink)}
+.lbl{font-size:12px;font-weight:700;color:var(--ink-2);letter-spacing:.3px;margin-bottom:2px}
+p.note{color:var(--ink-2);font-size:13px;margin:6px 0 0}
+label{display:block;font-size:12px;color:var(--ink-2);margin:12px 0 4px;font-weight:600}
+input[type=text],input[type=tel]{width:100%;padding:12px;border-radius:10px;border:1.5px solid var(--line);font:inherit;background:#FBFDFC;color:var(--ink)}
+button{font:inherit;border:0;border-radius:12px;padding:12px 16px;background:var(--brand);color:#fff;font-weight:700;cursor:pointer}
+button:disabled{opacity:.55}
+button.alt{background:transparent;color:var(--brand);border:1.5px solid var(--line)}
+.btnrow{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.btnrow button{flex:1}
+.lesson{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 0;border-top:1px solid var(--line);cursor:pointer;font-weight:700;color:var(--ink)}
+.lesson:first-child{border-top:0}
+.lesson .pill{background:var(--accent-soft);color:var(--accent-ink);border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700}
+.q{margin-bottom:12px}
+.q b{display:block;margin-bottom:10px;font-size:15px;line-height:1.7;color:var(--ink);font-weight:700}
+.choice{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;margin-bottom:7px;cursor:pointer;font-size:14px;color:var(--ink);background:#fff;font-weight:600}
+.choice input{margin-top:4px;accent-color:var(--brand)}
+.choice.sel{border-color:var(--brand);background:#EAF3F0}
+.score{font-size:40px;font-weight:800;color:var(--brand-strong);text-align:center;letter-spacing:.5px;line-height:1.2}
+.bar{height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;background:var(--accent);width:0}
+.prize{margin-top:12px;padding:12px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line);text-align:center}
+.prize b{font-size:17px;color:var(--ink)}
+.center{text-align:center}
+#questions .card{padding:14px}
+#gameArea{background:var(--surface);color:var(--ink);border-radius:16px;padding:16px;box-shadow:0 14px 30px rgba(4,24,21,.32)}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div><b>مسار النجوم</b><span>مدارس الأحد — أسئلة الدرس ودرجاتك</span></div>
+    <a href="teacher.html">دخول المدرّس</a>
+  </div>
+
+  <!-- 1) بيانات الطالب -->
+  <section id="stepWho">
+    <div class="card">
+      <div class="lbl">البداية</div>
+      <h2>اكتب اسمك</h2>
+      <p class="note">الاسم ورقم الموبايل بس، والرقم بيتميّز بيه درجاتك.</p>
+      <label for="name">الاسم بالكامل</label>
+      <input id="name" type="text" placeholder="مثال: مينا رأفت">
+      <label for="phone">رقم الموبايل</label>
+      <input id="phone" type="tel" placeholder="01xxxxxxxxx" inputmode="numeric">
+      <div class="btnrow"><button id="goLessons">التالي</button></div>
+      <p class="note" id="whoMsg"></p>
+    </div>
+  </section>
+
+  <!-- 2) اختيار الدرس -->
+  <section id="stepLesson" class="hide">
+    <div class="card">
+      <div class="lbl">الدرس</div>
+      <div id="lessons"></div>
+      <p class="note" id="lessonMsg"></p>
+    </div>
+  </section>
+
+  <!-- 3) الأسئلة -->
+  <section id="stepQuiz" class="hide">
+    <div class="card">
+      <div class="lbl">الأسئلة</div>
+      <h2 id="quizTitle"></h2>
+      <p class="note">اختار إجابة واحدة لكل سؤال.</p>
+    </div>
+    <div id="questions"></div>
+    <div class="btnrow"><button id="submit">سلّم الإجابات</button><button class="alt" id="backLesson">رجوع</button></div>
+    <p class="note" style="color:#A9CFC5" id="quizMsg"></p>
+  </section>
+
+  <!-- 4) النتيجة -->
+  <section id="stepDone" class="hide">
+    <div class="card center">
+      <div class="lbl">النتيجة</div>
+      <h2 id="doneTitle">تم تسليم إجاباتك</h2>
+      <div class="score" id="scoreNum" dir="ltr">—</div>
+      <p class="note" id="scoreLine"></p>
+      <div class="bar"><i id="scoreBar"></i></div>
+      <div id="prizeBox" class="prize hide"></div>
+      <div class="btnrow"><button id="playGame">العب اللعبة</button><button class="alt" id="again">درس تاني</button></div>
+    </div>
+  </section>
+
+  <!-- 5) اللعبة -->
+  <section id="stepGame" class="hide">
+    <div class="card"><div class="lbl">اللعبة</div><h2 id="gameTitle">لعبة الدرس</h2><p class="note" id="gameHint"></p></div>
+    <div id="gameArea"></div>
+    <div class="btnrow"><button class="alt" id="backScore">رجوع للنتيجة</button></div>
+  </section>
+</div>
+<script src="config.js?v=13"></script>
+<script src="games.js?v=13"></script>
+<script src="app.js?v=13"></script>
+</body>
+</html>
