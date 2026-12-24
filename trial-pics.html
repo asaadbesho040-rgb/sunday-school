@@ -99,7 +99,12 @@ select.sel{font:inherit;font-size:13px;padding:8px 10px;border-radius:8px;border
 .swipeCard.right{border-color:var(--brand);background:var(--accent-soft)}
 .swipeCard.left{border-color:var(--bad)}
 .swipeCount{text-align:center;font-size:12px;color:var(--ink-2);margin-bottom:6px}
-.fig{display:block;width:100%;max-width:460px;margin:10px auto;border-radius:12px;border:1px solid var(--line);background:#fff}
+.fig{display:block;width:100%;max-width:460px;margin:10px auto;border-radius:12px;border:1px solid var(--line);background:#fff;cursor:zoom-in}
+.figHint{text-align:center;font-size:11px;color:var(--ink-2);margin:-4px 0 8px}
+#figZoom{position:fixed;inset:0;background:rgba(10,15,20,.94);z-index:99;display:none;overflow:auto;padding:12px;-webkit-overflow-scrolling:touch}
+#figZoom.on{display:block}
+#figZoom img{display:block;background:#fff;border-radius:8px;margin:auto}
+#figZoom .zclose{position:sticky;top:0;display:block;margin:0 auto 8px;padding:8px 14px;border-radius:10px;border:0;background:#fff;color:#123;font:inherit;font-weight:700;cursor:pointer}
 .figTag{text-align:center;font-size:11px;color:var(--ink-2);margin-top:2px}
 .timer{font-size:13px;font-weight:700;color:var(--accent-ink);background:var(--accent-soft);
   border-radius:8px;padding:4px 9px}
@@ -411,7 +416,8 @@ async function startLesson(i) {
   const data = await loadLesson(CUR.file);
   RUN = buildRun(data);
   try {
-    const pr = await fetch("lesson-1-pics.json?v=" + Date.now());
+    const lnum = (String(CUR.file).match(/lesson-(\d+)\.json/) || [])[1] || (i + 1);
+    const pr = await fetch("lesson-" + lnum + "-pics.json?v=" + Date.now());
     if (pr.ok) {
       const pics = await pr.json();
       if (pics.lesson === CUR.id) {
@@ -461,7 +467,9 @@ function renderItem() {
   } else if (it.type === "pic") {
     box.innerHTML = `<div class="q">${esc(it.q.text)}</div>
       <img class="fig" src="${esc(it.img)}" alt="شكل السؤال" loading="lazy">
+      <div class="figHint">اضغط على الشكل لتكبيره</div>
       <div id="opts"></div><div id="fb"></div>`;
+    box.querySelector("img.fig").onclick = (e) => openFig(e.currentTarget);
     const opts = $("opts");
     it.q.choices.forEach((c, j) => {
       const d = document.createElement("div");
@@ -500,6 +508,24 @@ function timeout(it) {
   else if (it.type === "swipe") { WRONG.push(it.q); feedback("انتهى الوقت. الصح: " + (it.claimIsTrue ? "صح" : "غلط")); }
   else { feedback("انتهى الوقت."); }
   setTimeout(next, 1400);
+}
+
+function openFig(img) {
+  let z = document.getElementById("figZoom");
+  if (!z) {
+    z = document.createElement("div"); z.id = "figZoom";
+    z.innerHTML = '<button class="zclose">إغلاق</button><img alt="الشكل بالحجم الكبير">';
+    document.body.appendChild(z);
+    z.querySelector(".zclose").onclick = () => z.classList.remove("on");
+    z.onclick = (e) => { if (e.target === z) z.classList.remove("on"); };
+  }
+  const big = z.querySelector("img");
+  big.src = img.src;
+  const w = Math.max(img.naturalWidth || 0, 900);
+  big.style.width = w + "px";
+  big.style.maxWidth = "none";
+  z.classList.add("on");
+  z.scrollTop = 0;
 }
 
 function feedback(html, ok) {
