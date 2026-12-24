@@ -40,5 +40,26 @@
   "sort": 5,
   "game": "wheel",
   "file": "lesson-6.json"
+ },
+ {
+  "id": "340d8231-61a5-4cdc-8e85-57d11993446d",
+  "title": "تأثير غازات الهواء الجوي على البيئات المائية",
+  "sort": 6,
+  "game": "wheel",
+  "file": "lesson-7.json"
+ },
+ {
+  "id": "5bf7f7be-de2d-488b-9446-0d71ee4fafa5",
+  "title": "تأثير الضوء والإشعاع الشمسي على البيئات المائية",
+  "sort": 7,
+  "game": "wheel",
+  "file": "lesson-8.json"
+ },
+ {
+  "id": "fb9407d8-8cf9-44c3-9a4a-0303fabc1f3f",
+  "title": "تأثير الضغط المائي على الكائنات الحية",
+  "sort": 8,
+  "game": "wheel",
+  "file": "lesson-9.json"
  }
 ]
