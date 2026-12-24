@@ -323,7 +323,11 @@ function buildRun(lesson) {
   const fillIdx = items.findIndex(x => x.type === "fill");
   if (fillIdx >= 0) {
     const src = items[fillIdx].q;
-    const others = qs.filter(x => x.idx !== src.idx).map(x => x.choices[x.correct]);
+    const answerText = src.choices[src.correct];
+    const seen = {};
+    const others = qs.filter(x => x.idx !== src.idx)
+      .map(x => x.choices[x.correct])
+      .filter(w => w && w !== answerText && !seen[w] && (seen[w] = 1));
     const distractors = others.sort(() => Math.random() - 0.5).slice(0, 2);
     items[fillIdx] = { type: "drag", q: src, distractors: distractors };
   }
