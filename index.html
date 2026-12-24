@@ -73,6 +73,17 @@ button.small{padding:8px 12px;font-size:13px;border-radius:10px}
 .fb b{color:var(--brand-strong)}
 .score{font-size:40px;font-weight:800;color:var(--brand-strong);text-align:center;direction:ltr}
 .hide{display:none!important}
+select.sel{font:inherit;font-size:13px;padding:8px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--surface-2);color:var(--ink);max-width:230px}
+#board{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:10px 0}
+#board .sq{border:1.5px solid var(--line);border-radius:8px;padding:7px 2px;text-align:center;font-size:12px;font-weight:700;color:var(--ink-2);background:var(--surface-2);position:relative;min-height:40px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+#board .sq small{font-size:10px;font-weight:800}
+#board .sq.me{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink)}
+#board .sq.me::after{content:"●";font-size:13px;color:var(--brand-strong)}
+#board .sq.lad small{color:var(--brand-strong)}
+#board .sq.snk small{color:var(--bad)}
+.letters{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+.letters span{min-width:34px;height:40px;display:flex;align-items:center;justify-content:center;border:1.5px dashed var(--line);border-radius:8px;font-size:19px;font-weight:800;color:var(--ink);background:var(--surface-2)}
+.letters span.on{border-style:solid;border-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink)}
 .timer{font-size:13px;font-weight:700;color:var(--accent-ink);background:var(--accent-soft);
   border-radius:8px;padding:4px 9px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -150,6 +161,13 @@ canvas{width:100%;border-radius:12px;border:1px solid var(--line)}
         <div class="btnrow">
           <button class="alt" id="millionBtn">من سيربح</button>
           <button class="alt" id="classBtn">تحدي الفصل</button>
+        </div>
+        <div class="btnrow">
+          <button class="alt" id="snakeBtn">السلم والثعبان</button>
+          <button class="alt" id="passBtn">الكلمة السرية</button>
+        </div>
+        <div class="btnrow">
+          <button class="alt" id="sixtyBtn">تحدي الستين ثانية</button>
         </div>
         <p class="note" id="homeMsg"></p>
       </div>
@@ -758,6 +776,226 @@ async function gameClass() {
   paint();
 }
 
+/* ===== أدوات مشتركة للألعاب الجديدة ===== */
+function lessonSelect(id, idx) {
+  return `<div class="row"><span class="mini">الدرس</span><select class="sel" id="${id}">` +
+    LESSONS.map((l, i) => `<option value="${i}"${i === idx ? " selected" : ""}>${esc(l.title)}</option>`).join("") +
+    `</select></div>`;
+}
+function shuffled(a) {
+  const b = a.slice();
+  for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; }
+  return b;
+}
+function qBox(q, idOpts, idFb) {
+  return `<div class="q">${esc(q.text)}</div><div id="${idOpts}"></div><div id="${idFb}"></div>`;
+}
+function paintChoices(boxId, q, onPick) {
+  const box = $(boxId);
+  box.innerHTML = "";
+  q.choices.forEach((c, j) => {
+    const d = document.createElement("div");
+    d.className = "choice";
+    d.textContent = c;
+    d.onclick = () => onPick(j, d);
+    box.appendChild(d);
+  });
+}
+function markChoice(boxId, q, picked) {
+  [...$(boxId).children].forEach((x, k) => {
+    if (k === q.correct) x.classList.add("ok");
+    else if (k === picked) x.classList.add("no");
+    x.onclick = null;
+  });
+}
+
+/* ===== السلم والثعبان ===== */
+async function gameSnake() {
+  $("gameTitle").textContent = "السلم والثعبان";
+  $("gameHint").textContent = "كل إجابة صح بتحرّكك ٣ خطوات. السلم بيطلّعك لفوق والثعبان بيرجّعك لتحت.";
+  show("game");
+  const LADDERS = { 3: 11, 8: 15, 17: 24, 22: 28 };
+  const SNAKES = { 13: 6, 19: 9, 26: 18, 29: 21 };
+  const LAST = 30;
+  const area = $("gameArea");
+  let li = 0, pos = 1, qs = [], qi = 0, busy = false, wrongs = 0, moves = 0;
+
+  const boardHTML = () => {
+    let cells = "";
+    for (let n = 1; n <= LAST; n++) {
+      const isL = LADDERS[n], isS = SNAKES[n];
+      cells += `<div class="sq${n === pos ? " me" : ""}${isL ? " lad" : ""}${isS ? " snk" : ""}">${n}` +
+        (isL ? `<small>↑${isL}</small>` : isS ? `<small>↓${isS}</small>` : "") + `</div>`;
+    }
+    return `<div id="board">${cells}</div>`;
+  };
+
+  const draw = () => {
+    if (pos >= LAST) {
+      area.innerHTML = `<div class="score">${pos}</div>
+        <p class="note" style="text-align:center">وصلت لآخر السلم في ${moves} حركة، وغلطت ${wrongs} مرة.</p>
+        <div class="btnrow"><button id="snakeAgain">العب تاني</button></div>`;
+      $("snakeAgain").onclick = () => gameSnake();
+      return;
+    }
+    const q = qs[qi % qs.length];
+    area.innerHTML = lessonSelect("gLesson", li) + boardHTML() +
+      `<div class="row"><span class="mini">مربعك: ${pos} من ${LAST}</span><span class="mini">غلطات: ${wrongs}</span></div>` +
+      qBox(q, "sOpts", "sFb");
+    paintChoices("sOpts", q, (j) => {
+      if (busy) return;
+      busy = true;
+      markChoice("sOpts", q, j);
+      if (j === q.correct) {
+        let np = Math.min(LAST, pos + 3);
+        const climb = LADDERS[np], slide = SNAKES[np];
+        const note = climb ? `سلم! من ${np} لـ${climb}` : slide ? `ثعبان! من ${np} لـ${slide}` : `+٣ خطوات`;
+        pos = climb || slide || np;
+        moves++;
+        $("sFb").innerHTML = `<div class="fb">صح. ${note}</div>`;
+      } else {
+        wrongs++;
+        $("sFb").innerHTML = `<div class="fb">غلط. الإجابة الصح: <b>${esc(q.choices[q.correct])}</b></div>`;
+      }
+      qi++;
+      setTimeout(() => { busy = false; draw(); }, 1200);
+    });
+    const sel = $("gLesson");
+    if (sel) sel.onchange = () => { li = Number(sel.value); start(li); };
+  };
+
+  const start = async (idx) => {
+    const data = await loadLesson(LESSONS[idx].file);
+    qs = shuffled(data.questions);
+    qi = 0; pos = 1; wrongs = 0; moves = 0; busy = false;
+    draw();
+  };
+  await start(0);
+}
+
+/* ===== الكلمة السرية ===== */
+async function gameSecret() {
+  $("gameTitle").textContent = "الكلمة السرية";
+  $("gameHint").textContent = "كل إجابة صح بتفتح حرف. اجمع الحروف واعرف الكلمة.";
+  show("game");
+  const area = $("gameArea");
+  let li = 0, word = "", qs = [], qi = 0, shown = 0, wrongs = 0, busy = false;
+
+  const clean = (t) => String(t || "").replace(/[\u064B-\u065F\u0670]/g, "").replace(/[^\u0621-\u064A\s]/g, " ").trim();
+  const pickWord = (data) => {
+    const answers = data.questions.map(q => clean(q.choices[q.correct]));
+    const corpus = (data.questions.map(q => clean(q.text)).join(" ") + " " + answers.join(" ")).split(/\s+/);
+    const cands = new Set();
+    answers.forEach(a => { if (a && a.indexOf(" ") < 0 && a.length >= 4 && a.length <= 9) cands.add(a); });
+    answers.forEach(a => String(a).split(/\s+/).forEach(t => { if (t.length >= 4 && t.length <= 9) cands.add(t); }));
+    let arr = [...cands].map(w => ({ w: w, n: corpus.filter(x => x === w).length, len: w.length }));
+    const strong = arr.filter(x => x.n >= 2);
+    arr = strong.length ? strong : arr;
+    arr.sort((a, b) => b.len - a.len || b.n - a.n);
+    return arr.length ? arr[0].w : "";
+  };
+
+  const draw = () => {
+    if (!word) {
+      area.innerHTML = lessonSelect("gLesson", li) +
+        `<p class="note" style="text-align:center">مفيش كلمة مناسبة في الدرس ده — جرّب درس تاني.</p>`;
+      const sel0 = $("gLesson");
+      if (sel0) sel0.onchange = () => { li = Number(sel0.value); start(li); };
+      return;
+    }
+    const letters = word.split("").map((ch, i) => `<span class="${i < shown ? "on" : ""}">${i < shown ? esc(ch) : ""}</span>`).join("");
+    if (shown >= word.length) {
+      area.innerHTML = lessonSelect("gLesson", li) +
+        `<div class="letters">${letters}</div>
+         <div class="score" style="font-size:24px">${esc(word)}</div>
+         <p class="note" style="text-align:center">عرفت الكلمة السرية بعد ${wrongs} غلطة.</p>
+         <div class="btnrow"><button id="secretAgain">العب تاني</button></div>`;
+      $("secretAgain").onclick = () => gameSecret();
+      return;
+    }
+    const q = qs[qi % qs.length];
+    area.innerHTML = lessonSelect("gLesson", li) +
+      `<div class="letters">${letters}</div>
+       <div class="row"><span class="mini">حروف مفتوحة: ${shown} من ${word.length}</span><span class="mini">غلطات: ${wrongs}</span></div>` +
+      qBox(q, "pOpts", "pFb");
+    paintChoices("pOpts", q, (j) => {
+      if (busy) return;
+      busy = true;
+      markChoice("pOpts", q, j);
+      if (j === q.correct) { shown++; $("pFb").innerHTML = `<div class="fb">صح. فتحت حرف.</div>`; }
+      else { wrongs++; $("pFb").innerHTML = `<div class="fb">غلط. الإجابة الصح: <b>${esc(q.choices[q.correct])}</b></div>`; }
+      qi++;
+      setTimeout(() => { busy = false; draw(); }, 1100);
+    });
+    const sel = $("gLesson");
+    if (sel) sel.onchange = () => { li = Number(sel.value); start(li); };
+  };
+
+  const start = async (idx) => {
+    const data = await loadLesson(LESSONS[idx].file);
+    word = pickWord(data);
+    qs = shuffled(data.questions);
+    qi = 0; shown = 0; wrongs = 0; busy = false;
+    draw();
+  };
+  await start(0);
+}
+
+/* ===== تحدي الستين ثانية ===== */
+async function gameSixty() {
+  $("gameTitle").textContent = "تحدي الستين ثانية";
+  $("gameHint").textContent = "٦٠ ثانية: جاوب صح على أكتر عدد من الأسئلة.";
+  show("game");
+  const area = $("gameArea");
+  let li = 0, qs = [], qi = 0, right = 0, wrongs = 0, left = 60, tick = null, over = false, busy = false;
+
+  const stop = () => { if (tick) clearInterval(tick); tick = null; };
+
+  const finish = () => {
+    over = true;
+    stop();
+    area.innerHTML = `<div class="score">${right}</div>
+      <p class="note" style="text-align:center">إجابات صح في ٦٠ ثانية، و${wrongs} غلط.</p>
+      <div class="btnrow"><button id="sixtyAgain">العب تاني</button></div>`;
+    $("sixtyAgain").onclick = () => gameSixty();
+  };
+
+  const draw = () => {
+    if (over) return;
+    if (left <= 0) { finish(); return; }
+    const q = qs[qi % qs.length];
+    area.innerHTML = lessonSelect("gLesson", li) +
+      `<div class="row"><span class="mini">الوقت: ${left} ث</span><span class="mini">صح: ${right} · غلط: ${wrongs}</span></div>` +
+      qBox(q, "tOpts", "tFb");
+    paintChoices("tOpts", q, (j) => {
+      if (busy || over) return;
+      busy = true;
+      markChoice("tOpts", q, j);
+      if (j === q.correct) { right++; $("tFb").innerHTML = `<div class="fb">صح.</div>`; }
+      else { wrongs++; $("tFb").innerHTML = `<div class="fb">الإجابة الصح: <b>${esc(q.choices[q.correct])}</b></div>`; }
+      qi++;
+      setTimeout(() => { busy = false; draw(); }, 650);
+    });
+    const sel = $("gLesson");
+    if (sel) sel.onchange = () => { li = Number(sel.value); start(li); };
+  };
+
+  const start = async (idx) => {
+    const data = await loadLesson(LESSONS[idx].file);
+    stop();
+    qs = shuffled(data.questions);
+    qi = 0; right = 0; wrongs = 0; left = 60; over = false; busy = false;
+    draw();
+    tick = setInterval(() => {
+      left--;
+      const el = area.querySelector(".mini");
+      if (left <= 0) { finish(); return; }
+      if (el) el.textContent = "الوقت: " + left + " ث";
+    }, 1000);
+  };
+  await start(0);
+}
+
 async function openBoard() {
   $("boardMsg").textContent = "بيتحمّل…";
   show("board");
@@ -804,6 +1042,9 @@ $("reviewBtn").onclick = openReview;
 $("reviewNow").onclick = openReview;
 $("reviewBack").onclick = () => { show("home"); paintHome(); };
 $("boardBtn").onclick = openBoard;
+$("snakeBtn").onclick = gameSnake;
+$("passBtn").onclick = gameSecret;
+$("sixtyBtn").onclick = gameSixty;
 $("boardBack").onclick = () => show("home");
 $("memBtn").onclick = gameMemory;
 $("millionBtn").onclick = gameMillion;
