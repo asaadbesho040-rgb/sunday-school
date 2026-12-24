@@ -82,5 +82,12 @@
   "sort": 11,
   "game": "wheel",
   "file": "lesson-12.json"
+ },
+ {
+  "id": "d836aa25-6105-4fb0-bcee-cf65d99bd1e2",
+  "title": "العوامل الفيزيائية وتأثيرها في الغلاف الجوي",
+  "sort": 12,
+  "game": "wheel",
+  "file": "lesson-13.json"
  }
 ]
